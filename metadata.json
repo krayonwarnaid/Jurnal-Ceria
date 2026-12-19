@@ -1,0 +1,8 @@
+{
+  "name": "Jurnal Ceria",
+  "description": "Aplikasi Input Harian Kelas PAUD dan TK dengan metode Default Baik untuk guru.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

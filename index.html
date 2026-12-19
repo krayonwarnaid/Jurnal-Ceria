@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Jurnal Ceria — Input Harian Kelas PAUD/TK</title>
+    <meta name="description" content="Aplikasi Input Harian Kelas PAUD dan TK dengan metode Default Baik untuk guru." />
+    <meta property="og:title" content="Jurnal Ceria — Input Harian Kelas PAUD/TK" />
+    <meta property="og:description" content="Aplikasi Input Harian Kelas PAUD dan TK dengan metode Default Baik untuk guru." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#FAF8F3" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Jurnal Ceria" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('jurnal_ceria_theme_v1') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      .jc-boot-shell {
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: linear-gradient(to bottom right, rgba(224, 242, 254, 0.8), #ffffff, rgba(236, 253, 245, 0.7));
+        color: #0f172a;
+      }
+      html.dark .jc-boot-shell {
+        background: linear-gradient(to bottom right, #09111f, #0f172a, #081c1a);
+        color: #f1f5f9;
+      }
+      .jc-boot-card {
+        width: 100%;
+        max-width: 360px;
+        border-radius: 24px;
+        padding: 24px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(20, 184, 166, 0.2);
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      }
+      html.dark .jc-boot-card {
+        background: rgba(15, 23, 42, 0.94);
+        border-color: rgba(51, 65, 85, 0.8);
+      }
+      .jc-boot-btn {
+        margin-top: 14px;
+        width: 100%;
+        min-height: 44px;
+        border: 0;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(to right, #0284c7, #14b8a6, #10b981);
+      }
+      .jc-boot-btn-secondary {
+        margin-top: 8px;
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 12px;
+        color: #334155;
+        background: #f8fafc;
+        cursor: pointer;
+      }
+      html.dark .jc-boot-btn-secondary {
+        color: #e2e8f0;
+        background: #1e293b;
+        border-color: rgba(71, 85, 105, 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="jc-boot-shell" aria-busy="true">
+        <div class="jc-boot-card">
+          <div style="font-size: 13px; font-weight: 700; color: #0f766e;">JURNAL CERIA</div>
+          <div style="margin-top: 6px; font-size: 14px; font-weight: 600;">Menyiapkan halaman...</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var RETRY_KEY = 'jurnal_ceria_boot_retry_at';
+        window.__JURNAL_CERIA_MOUNTED__ = false;
+
+        function clearCachesAndReload(clearLocal) {
+          if (clearLocal) {
+            try {
+              var keys = [];
+              for (var i = 0; i < localStorage.length; i++) {
+                var k = localStorage.key(i);
+                if (k && k.indexOf('jurnal_ceria_') === 0) keys.push(k);
+              }
+              keys.forEach(function (k) { localStorage.removeItem(k); });
+            } catch (e) {}
+          }
+          var tasks = [];
+          try {
+            if ('serviceWorker' in navigator) {
+              tasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                }).catch(function () {})
+              );
+            }
+          } catch (e) {}
+          try {
+            if ('caches' in window) {
+              tasks.push(
+                window.caches.keys().then(function (names) {
+                  return Promise.all(names.map(function (n) { return window.caches.delete(n); }));
+                }).catch(function () {})
+              );
+            }
+          } catch (e) {}
+          Promise.all(tasks).finally(function () {
+            window.location.reload();
+          });
+        }
+
+        function showBootRecovery() {
+          if (window.__JURNAL_CERIA_MOUNTED__) return;
+          var root = document.getElementById('root');
+          if (!root) return;
+          root.innerHTML =
+            '<div class="jc-boot-shell">' +
+              '<div class="jc-boot-card">' +
+                '<div style="font-size:12px;font-weight:700;letter-spacing:0.04em;color:#0f766e;">JURNAL CERIA</div>' +
+                '<div style="margin-top:8px;font-size:17px;font-weight:700;">Tampilan Perlu Dimuat Ulang</div>' +
+                '<div style="margin-top:6px;font-size:13px;line-height:1.5;opacity:0.8;">Pembaruan kode atau modul sedang disinkronkan. Ketuk tombol di bawah untuk memuat ulang aplikasi.</div>' +
+                '<button type="button" class="jc-boot-btn" id="jc-boot-reload-btn">Muat Ulang Aplikasi</button>' +
+                '<button type="button" class="jc-boot-btn-secondary" id="jc-boot-clear-btn">Bersihkan Cache &amp; Muat Ulang</button>' +
+              '</div>' +
+            '</div>';
+          var reloadBtn = document.getElementById('jc-boot-reload-btn');
+          var clearBtn = document.getElementById('jc-boot-clear-btn');
+          if (reloadBtn) reloadBtn.onclick = function () { clearCachesAndReload(false); };
+          if (clearBtn) clearBtn.onclick = function () { clearCachesAndReload(true); };
+        }
+
+        function handlePreMountFailure() {
+          if (window.__JURNAL_CERIA_MOUNTED__) return;
+          try {
+            var last = Number(sessionStorage.getItem(RETRY_KEY) || '0');
+            if (!last || Date.now() - last > 12000) {
+              sessionStorage.setItem(RETRY_KEY, String(Date.now()));
+              clearCachesAndReload(false);
+              return;
+            }
+          } catch (e) {}
+          showBootRecovery();
+        }
+
+        window.addEventListener('error', function (ev) {
+          if (window.__JURNAL_CERIA_MOUNTED__) return;
+          var target = ev && ev.target;
+          var isScriptTag = target && target.tagName === 'SCRIPT';
+          var isNonElementError = !target || target === window;
+          if (isScriptTag || isNonElementError) {
+            handlePreMountFailure();
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (window.__JURNAL_CERIA_MOUNTED__) return;
+          var msg = String((ev && ev.reason && (ev.reason.message || ev.reason)) || '');
+          if (/dynamically imported module|module script|ChunkLoadError|SyntaxError|ReferenceError|TypeError/i.test(msg)) {
+            handlePreMountFailure();
+          }
+        });
+
+        window.addEventListener('vite:preloadError', function (ev) {
+          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+          clearCachesAndReload(false);
+        });
+
+        window.__JURNAL_CERIA_BOOT_TIMER__ = window.setTimeout(function () {
+          if (!window.__JURNAL_CERIA_MOUNTED__) {
+            showBootRecovery();
+          }
+        }, 4500);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
