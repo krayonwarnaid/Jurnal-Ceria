@@ -33,6 +33,8 @@ import {
   ParentTabunganView,
 } from './components/ParentPortalTabs';
 import { ProfileView } from './components/ProfileView';
+import { PrincipalBottomNav } from './components/principal/PrincipalBottomNav';
+import { PrincipalPortal } from './components/principal/PrincipalPortal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RecapView } from './components/SecondaryTabs';
 import { RoleSwitcherDropdown } from './components/RoleSwitcherDropdown';
@@ -60,6 +62,7 @@ import {
   HomeActivityConfig,
   ParentAccountConfig,
   ParentTab,
+  PrincipalTab,
   ScheduleItem,
   SchoolAnnouncement,
   SchoolProfileConfig,
@@ -101,10 +104,11 @@ export default function App() {
     deleteAnnouncement,
   } = useJournalData();
 
-  const [viewMode, setViewMode] = useState<'guru' | 'ibu' | 'bendahara'>('guru');
+  const [viewMode, setViewMode] = useState<'guru' | 'ibu' | 'bendahara' | 'kepsek'>('guru');
   const [activeTab, setActiveTab] = useState<AppTab>('beranda');
   const [parentTab, setParentTab] = useState<ParentTab>('beranda');
   const [treasurerTab, setTreasurerTab] = useState<TreasurerTab>('beranda');
+  const [principalTab, setPrincipalTab] = useState<PrincipalTab>('beranda');
   const [sppShortcutFilter, setSppShortcutFilter] = useState<
     'all' | 'pending' | 'paid'
   >('all');
@@ -665,6 +669,14 @@ export default function App() {
     setViewMode('bendahara');
   };
 
+  const handleRequestSwitchToKepsek = () => {
+    if (viewMode === 'kepsek') return;
+    setIsHelpOpen(false);
+    setActiveTourGuide(null);
+    setActiveTourStepId(null);
+    setViewMode('kepsek');
+  };
+
   const handleSubmitPinUnlock = (e: React.FormEvent) => {
     e.preventDefault();
     const expectedPin =
@@ -752,7 +764,9 @@ export default function App() {
               <p className="whitespace-nowrap text-[10px] sm:text-xs font-semibold text-sky-700 tabular-nums leading-tight mt-0.5 dark:text-teal-300">
                 {viewMode === 'bendahara'
                   ? 'Portal Bendahara'
-                  : schoolProfile.schoolName}
+                  : viewMode === 'kepsek'
+                    ? 'Portal Kepala Sekolah'
+                    : schoolProfile.schoolName}
               </p>
             </div>
           </div>
@@ -803,6 +817,7 @@ export default function App() {
               onSelectGuru={handleRequestSwitchToGuru}
               onSelectIbu={handleRequestSwitchToIbu}
               onSelectBendahara={handleRequestSwitchToBendahara}
+              onSelectKepsek={handleRequestSwitchToKepsek}
               onSelectComingSoon={(roleLabel) =>
                 showNoticeToast(`Simulasi peran ${roleLabel} segera hadir`)
               }
@@ -997,6 +1012,11 @@ export default function App() {
               )}
             </div>
           </div>
+        ) : viewMode === 'kepsek' ? (
+          <PrincipalPortal
+            activeTab={principalTab}
+            onChangeTab={setPrincipalTab}
+          />
         ) : (
           <div key={activeTab} className="animate-tab-enter">
             {activeTab === 'beranda' && (
@@ -1528,6 +1548,19 @@ export default function App() {
         />
       )}
 
+      {/* Principal Portal Bottom Navigation */}
+      {viewMode === 'kepsek' && (
+        <PrincipalBottomNav
+          activeTab={principalTab}
+          onChangeTab={(nextTab) => {
+            if (nextTab !== principalTab && window.scrollY > 40) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            setPrincipalTab(nextTab);
+          }}
+        />
+      )}
+
       <UndoToast toast={undoToast} />
 
       {/* Modal Kunci PIN saat membuka Mode Guru atau Portal Wali */}
@@ -1627,7 +1660,7 @@ export default function App() {
       )}
       <HelpCenterModal
         isOpen={isHelpOpen}
-        role={viewMode}
+        role={viewMode === 'kepsek' ? 'guru' : viewMode}
         onClose={() => setIsHelpOpen(false)}
         onSelectGuide={(guide) => {
           setIsHelpOpen(false);

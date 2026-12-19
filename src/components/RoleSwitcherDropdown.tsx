@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
-  Award,
   Check,
+  Crown,
   GraduationCap,
   Heart,
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
 
-export type ActivePortalRole = 'guru' | 'ibu' | 'bendahara';
+export type ActivePortalRole = 'guru' | 'ibu' | 'bendahara' | 'kepsek';
 
 interface RoleOption {
   id: 'ibu' | 'guru' | 'bendahara' | 'kepsek' | 'admin';
@@ -44,9 +44,9 @@ const ROLE_OPTIONS: RoleOption[] = [
   {
     id: 'kepsek',
     label: 'Kepala Sekolah',
-    description: 'Supervisi & laporan mutu',
-    icon: Award,
-    available: false,
+    description: 'Supervisi & ringkasan sekolah',
+    icon: Crown,
+    available: true,
   },
   {
     id: 'admin',
@@ -62,6 +62,7 @@ interface RoleSwitcherDropdownProps {
   onSelectGuru: () => void;
   onSelectIbu: () => void;
   onSelectBendahara: () => void;
+  onSelectKepsek: () => void;
   onSelectComingSoon: (roleLabel: string) => void;
 }
 
@@ -70,6 +71,7 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
   onSelectGuru,
   onSelectIbu,
   onSelectBendahara,
+  onSelectKepsek,
   onSelectComingSoon,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -115,6 +117,10 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
     }
     if (option.id === 'bendahara') {
       onSelectBendahara();
+      return;
+    }
+    if (option.id === 'kepsek') {
+      onSelectKepsek();
       return;
     }
     onSelectComingSoon(option.label);

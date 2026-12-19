@@ -99,6 +99,8 @@ export type ParentTab = 'beranda' | 'kegiatan' | 'tabungan' | 'rapor' | 'keuanga
 
 export type TreasurerTab = 'beranda' | 'spp' | 'tabungan' | 'riwayat' | 'laporan';
 
+export type PrincipalTab = 'beranda' | 'akademik' | 'keuangan' | 'laporan' | 'pengumuman';
+
 export interface ParentAccountConfig {
   parentName: string;
   whatsappNumber: string;
@@ -134,7 +136,14 @@ export interface FeePaymentRecord {
   note?: string;
 }
 
-export type AnnouncementCategory = 'penting' | 'kegiatan' | 'libur' | 'info';
+export type AnnouncementCategory =
+  | 'penting'
+  | 'kegiatan'
+  | 'libur'
+  | 'administrasi'
+  | 'info';
+
+export type AnnouncementTargetAudience = 'all' | 'parent' | 'teacher';
 
 export interface SchoolAnnouncement {
   id: string;
@@ -144,6 +153,7 @@ export interface SchoolAnnouncement {
   date: string; // DD/MM/YYYY
   eventDate?: string;
   category: AnnouncementCategory;
+  targetAudience?: AnnouncementTargetAudience;
   sender: string;
   isPinned?: boolean;
 }

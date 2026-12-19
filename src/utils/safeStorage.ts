@@ -1,6 +1,7 @@
 import {
   AbsentReason,
   AnnouncementCategory,
+  AnnouncementTargetAudience,
   ClassTeacher,
   FeePaymentRecord,
   ParentAccountConfig,
@@ -23,7 +24,14 @@ const VALID_ANNOUNCEMENT_CATEGORIES: AnnouncementCategory[] = [
   'penting',
   'kegiatan',
   'libur',
+  'administrasi',
   'info',
+];
+
+const VALID_ANNOUNCEMENT_TARGETS: AnnouncementTargetAudience[] = [
+  'all',
+  'parent',
+  'teacher',
 ];
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -147,6 +155,13 @@ export function parseAnnouncementsFromStorage(
         ? item.summary
         : content.slice(0, 100);
 
+    const targetAudience: AnnouncementTargetAudience =
+      VALID_ANNOUNCEMENT_TARGETS.includes(
+        item.targetAudience as AnnouncementTargetAudience
+      )
+        ? (item.targetAudience as AnnouncementTargetAudience)
+        : 'all';
+
     validItems.push({
       id:
         typeof item.id === 'string' && item.id.trim()
@@ -159,6 +174,7 @@ export function parseAnnouncementsFromStorage(
       eventDate:
         typeof item.eventDate === 'string' ? item.eventDate : undefined,
       category,
+      targetAudience,
       sender:
         typeof item.sender === 'string' && item.sender.trim()
           ? item.sender

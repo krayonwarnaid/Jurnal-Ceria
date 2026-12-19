@@ -9,6 +9,7 @@ import {
   Megaphone,
   Pin,
   Sun,
+  Wallet,
   X,
 } from 'lucide-react';
 import { AnnouncementCategory, SchoolAnnouncement } from '../types/journal';
@@ -53,6 +54,14 @@ const CATEGORY_META: Record<
     badge:
       'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30',
   },
+  administrasi: {
+    label: 'Administrasi',
+    icon: Wallet,
+    iconWrap:
+      'bg-teal-50 text-teal-600 border-teal-200/80 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30',
+    badge:
+      'bg-teal-50 text-teal-700 border-teal-200/80 dark:bg-teal-500/20 dark:text-teal-300 dark:border-teal-500/30',
+  },
   info: {
     label: 'Info',
     icon: Info,
@@ -95,14 +104,19 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
     markAsRead(item.id);
   };
 
+  const visibleForParents = useMemo(
+    () => announcements.filter((a) => a.targetAudience !== 'teacher'),
+    [announcements]
+  );
+
   const sortedAnnouncements = useMemo(() => {
-    return [...announcements].sort((a, b) => {
+    return [...visibleForParents].sort((a, b) => {
       if (Boolean(a.isPinned) !== Boolean(b.isPinned)) {
         return a.isPinned ? -1 : 1;
       }
       return 0;
     });
-  }, [announcements]);
+  }, [visibleForParents]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return sortedAnnouncements;
@@ -110,11 +124,11 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
   }, [sortedAnnouncements, filter]);
 
   const unreadCount = useMemo(
-    () => announcements.filter((a) => !readIds.includes(a.id)).length,
-    [announcements, readIds]
+    () => visibleForParents.filter((a) => !readIds.includes(a.id)).length,
+    [visibleForParents, readIds]
   );
 
-  if (announcements.length === 0) return null;
+  if (visibleForParents.length === 0) return null;
 
   return (
     <>
@@ -189,7 +203,7 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
             </div>
           ) : (
             filtered.map((item) => {
-              const meta = CATEGORY_META[item.category];
+              const meta = CATEGORY_META[item.category] ?? CATEGORY_META.info;
               const Icon = meta.icon;
               const isRead = readIds.includes(item.id);
               return (
@@ -265,7 +279,7 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
               className="w-full max-w-[380px] rounded-3xl border border-slate-100 bg-white p-5 shadow-2xl animate-sheet-up space-y-3.5 dark:border-slate-800 dark:bg-slate-900"
             >
               {(() => {
-                const meta = CATEGORY_META[selected.category];
+                const meta = CATEGORY_META[selected.category] ?? CATEGORY_META.info;
                 const Icon = meta.icon;
                 return (
                   <>
