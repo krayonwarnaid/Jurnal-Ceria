@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, X } from 'lucide-react';
 import { TourGuide, TourStep } from '../data/tourGuides';
-import { AppTab, ParentTab } from '../types/journal';
+import { AppTab, ParentTab, TreasurerTab } from '../types/journal';
 import { ZenoAvatar } from './ZenoAvatar';
 
 interface SpotlightRect {
@@ -15,7 +15,7 @@ interface SpotlightRect {
 
 interface SpotlightTourProps {
   guide: TourGuide | null;
-  onNavigateTab: (tab: AppTab | ParentTab) => void;
+  onNavigateTab: (tab: AppTab | ParentTab | TreasurerTab) => void;
   onStepChange?: (step: TourStep, guide: TourGuide) => void;
   onClose: () => void;
 }

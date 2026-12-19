@@ -5,28 +5,29 @@ import {
   Home,
   Megaphone,
   PiggyBank,
+  ReceiptText,
   Users,
   Wallet,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { AppTab, ParentTab } from '../types/journal';
+import { AppTab, ParentTab, TreasurerTab } from '../types/journal';
 
 export interface TourStep {
   id: string;
   selector: string;
   title: string;
   description: string;
-  tab?: AppTab | ParentTab;
+  tab?: AppTab | ParentTab | TreasurerTab;
   padding?: number;
 }
 
 export interface TourGuide {
   id: string;
-  role: 'guru' | 'ibu';
+  role: 'guru' | 'ibu' | 'bendahara';
   title: string;
   shortDesc: string;
   icon: ComponentType<{ className?: string }>;
-  targetTab: AppTab | ParentTab;
+  targetTab: AppTab | ParentTab | TreasurerTab;
   comingSoon?: boolean;
   openAnnouncementModal?: boolean;
   steps: TourStep[];
@@ -491,6 +492,139 @@ export const IBU_TOUR_GUIDES: TourGuide[] = [
           'Pada bulan yang sudah lunas, ketuk tombol Kuitansi untuk membuka dan mencetak bukti pelunasan SPP resmi.',
         tab: 'keuangan',
         padding: 6,
+      },
+    ],
+  },
+];
+
+export const BENDAHARA_TOUR_GUIDES: TourGuide[] = [
+  {
+    id: 'bendahara-beranda',
+    role: 'bendahara',
+    title: 'Panduan Beranda',
+    shortDesc: 'Ringkasan kas masuk & aksi cepat bendahara',
+    icon: Home,
+    targetTab: 'beranda',
+    steps: [
+      {
+        id: 'bendahara-beranda-hero',
+        selector: '[data-tour="bendahara-hero"]',
+        title: 'Total Kas Masuk & Aksi Cepat',
+        description:
+          'Pantau gabungan pemasukan SPP lunas dan setoran tabungan bulan ini, lalu gunakan tombol + Catat Tabungan atau Verifikasi SPP langsung dari sini.',
+        tab: 'beranda',
+      },
+      {
+        id: 'bendahara-beranda-stats',
+        selector: '[data-tour="bendahara-stats"]',
+        title: 'Statistik 2x2 & Mutasi Terbaru',
+        description:
+          'Empat kartu ini merangkum jumlah SPP lunas, tagihan menunggu bayar, total saldo tabungan kelas, serta transaksi hari ini.',
+        tab: 'beranda',
+      },
+    ],
+  },
+  {
+    id: 'bendahara-spp',
+    role: 'bendahara',
+    title: 'Panduan SPP',
+    shortDesc: 'Kelola tagihan massal, verifikasi lunas & kuitansi',
+    icon: Wallet,
+    targetTab: 'spp',
+    steps: [
+      {
+        id: 'bendahara-spp-controls',
+        selector: '[data-tour="bendahara-spp-controls"]',
+        title: 'Filter, Cari & Buat Tagihan Massal',
+        description:
+          'Saring status Semua, Belum Lunas, atau Lunas per bulan, cari nama siswa, atau ketuk + Buat Tagihan Massal untuk menerbitkan tagihan serentak ke seluruh kelas.',
+        tab: 'spp',
+      },
+      {
+        id: 'bendahara-spp-list',
+        selector: '[data-tour="bendahara-spp-list"]',
+        title: 'Tandai Lunas, Pengingat WA & Kuitansi',
+        description:
+          'Ketuk Tandai Lunas untuk memverifikasi pembayaran satu kali ketuk, kirim pengingat WhatsApp, atau cetak kuitansi resmi yang langsung tersinkron ke Portal Wali.',
+        tab: 'spp',
+      },
+    ],
+  },
+  {
+    id: 'bendahara-tabungan',
+    role: 'bendahara',
+    title: 'Panduan Tabungan',
+    shortDesc: 'Catat setoran, penarikan & cetak mutasi A4',
+    icon: PiggyBank,
+    targetTab: 'tabungan',
+    steps: [
+      {
+        id: 'bendahara-tabungan-summary',
+        selector: '[data-tour="bendahara-tabungan-summary"]',
+        title: 'Total Saldo Tabungan Kelas',
+        description:
+          'Kartu ini menampilkan akumulasi saldo tabungan seluruh murid beserta tombol + Input Mutasi untuk mencatat setoran atau penarikan baru.',
+        tab: 'tabungan',
+      },
+      {
+        id: 'bendahara-tabungan-list',
+        selector: '[data-tour="bendahara-tabungan-list"]',
+        title: 'Daftar Saldo & Buku Mutasi Anak',
+        description:
+          'Ketuk nama siswa untuk melihat riwayat transaksi lengkap, mencatat mutasi cepat, atau mencetak buku mutasi A4 resmi.',
+        tab: 'tabungan',
+      },
+    ],
+  },
+  {
+    id: 'bendahara-laporan',
+    role: 'bendahara',
+    title: 'Panduan Laporan',
+    shortDesc: 'Grafik arus kas mingguan & cetak PDF A4',
+    icon: BarChart3,
+    targetTab: 'laporan',
+    steps: [
+      {
+        id: 'bendahara-laporan-filter',
+        selector: '[data-tour="bendahara-laporan-filter"]',
+        title: 'Filter Periode & Ringkasan Kas',
+        description:
+          'Pilih bulan dan tahun laporan untuk memantau Total SPP Masuk, Total Setoran Tabungan, serta Total Penarikan dalam periode berjalan.',
+        tab: 'laporan',
+      },
+      {
+        id: 'bendahara-laporan-chart',
+        selector: '[data-tour="bendahara-laporan-chart"]',
+        title: 'Grafik Mingguan & Cetak PDF (A4)',
+        description:
+          'Ketuk batang minggu untuk melihat rincian pemasukan, lalu tekan Cetak Laporan PDF (A4) untuk mencetak laporan resmi sekolah.',
+        tab: 'laporan',
+      },
+    ],
+  },
+  {
+    id: 'bendahara-riwayat',
+    role: 'bendahara',
+    title: 'Panduan Riwayat',
+    shortDesc: 'Arsip mutasi SPP & tabungan kronologis',
+    icon: ReceiptText,
+    targetTab: 'riwayat',
+    steps: [
+      {
+        id: 'bendahara-riwayat-filter',
+        selector: '[data-tour="bendahara-riwayat-filter"]',
+        title: 'Saring Arsip Mutasi Kas',
+        description:
+          'Gunakan filter kategori (Semua, SPP, Tabungan), kolom pencarian nama siswa, atau filter bulan untuk menemukan transaksi dengan cepat.',
+        tab: 'riwayat',
+      },
+      {
+        id: 'bendahara-riwayat-list',
+        selector: '[data-tour="bendahara-riwayat-list"]',
+        title: 'Rincian & Kuitansi Pembayaran',
+        description:
+          'Ketuk salah satu baris mutasi untuk melihat jendela rincian lengkap atau membuka kuitansi resmi pelunasan SPP.',
+        tab: 'riwayat',
       },
     ],
   },

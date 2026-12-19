@@ -19,6 +19,7 @@ export interface StudentRecord {
   avatarTone: string;
   parentName: string;
   parentPhone?: string;
+  className?: string;
   status: StudentStatus;
   absentReason?: AbsentReason;
   tags: string[];
@@ -94,6 +95,8 @@ export interface SharedMiniReport {
 
 export type ParentTab = 'beranda' | 'kegiatan' | 'tabungan' | 'rapor' | 'keuangan';
 
+export type TreasurerTab = 'beranda' | 'spp' | 'tabungan' | 'riwayat' | 'laporan';
+
 export interface ParentAccountConfig {
   parentName: string;
   whatsappNumber: string;
@@ -103,6 +106,9 @@ export interface ParentAccountConfig {
 
 export interface SavingsTransaction {
   id: string;
+  studentId?: string;
+  studentName?: string;
+  className?: string;
   date: string; // DD/MM/YYYY
   type: 'deposit' | 'withdrawal';
   amount: number;
@@ -111,6 +117,9 @@ export interface SavingsTransaction {
 
 export interface FeePaymentRecord {
   id: string;
+  studentId?: string;
+  studentName?: string;
+  className?: string;
   periodLabel: string; // e.g., "Desember 2026"
   year: number;
   title: string;
@@ -120,6 +129,7 @@ export interface FeePaymentRecord {
   dueDate: string;
   receiptNumber?: string;
   paymentMethod?: string;
+  note?: string;
 }
 
 export type AnnouncementCategory = 'penting' | 'kegiatan' | 'libur' | 'info';

@@ -9,7 +9,7 @@ import {
   Wallet,
 } from 'lucide-react';
 
-export type ActivePortalRole = 'guru' | 'ibu';
+export type ActivePortalRole = 'guru' | 'ibu' | 'bendahara';
 
 interface RoleOption {
   id: 'ibu' | 'guru' | 'bendahara' | 'kepsek' | 'admin';
@@ -39,7 +39,7 @@ const ROLE_OPTIONS: RoleOption[] = [
     label: 'Bendahara',
     description: 'SPP & tabungan sekolah',
     icon: Wallet,
-    available: false,
+    available: true,
   },
   {
     id: 'kepsek',
@@ -61,6 +61,7 @@ interface RoleSwitcherDropdownProps {
   activeRole: ActivePortalRole;
   onSelectGuru: () => void;
   onSelectIbu: () => void;
+  onSelectBendahara: () => void;
   onSelectComingSoon: (roleLabel: string) => void;
 }
 
@@ -68,6 +69,7 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
   activeRole,
   onSelectGuru,
   onSelectIbu,
+  onSelectBendahara,
   onSelectComingSoon,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -109,6 +111,10 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
     }
     if (option.id === 'guru') {
       onSelectGuru();
+      return;
+    }
+    if (option.id === 'bendahara') {
+      onSelectBendahara();
       return;
     }
     onSelectComingSoon(option.label);

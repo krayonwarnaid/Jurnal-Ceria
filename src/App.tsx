@@ -41,14 +41,24 @@ import { NarrativeReportView } from './components/NarrativeReportView';
 import { StudentCard } from './components/StudentCard';
 import { StudentDetailSheet } from './components/StudentDetailSheet';
 import { StudentInfoModal } from './components/StudentInfoModal';
+import { TreasurerBottomNav } from './components/TreasurerBottomNav';
+import {
+  TreasurerBerandaView,
+  TreasurerLaporanView,
+  TreasurerRiwayatView,
+  TreasurerSppView,
+  TreasurerTabunganView,
+} from './components/TreasurerPortalTabs';
 import { UndoToast } from './components/UndoToast';
 import { TourGuide, TourStep } from './data/tourGuides';
 import {
-  INITIAL_FEE_PAYMENTS,
-  INITIAL_SAVINGS_TRANSACTIONS,
   INITIAL_SCHOOL_ANNOUNCEMENTS,
   TEACHER_WHATSAPP_NUMBER,
 } from './data/parentPortalData';
+import {
+  INITIAL_CLASS_FEE_PAYMENTS,
+  INITIAL_CLASS_SAVINGS_TRANSACTIONS,
+} from './data/treasurerData';
 import { INITIAL_SUBMITTED_REPORTS } from './data/reportHistory';
 import {
   DEFAULT_SCHOOL_PROFILE,
@@ -57,9 +67,11 @@ import {
 } from './data/students';
 import {
   AppTab,
+  FeePaymentRecord,
   HomeActivityConfig,
   ParentAccountConfig,
   ParentTab,
+  SavingsTransaction,
   ScheduleItem,
   SchoolAnnouncement,
   SchoolProfileConfig,
@@ -67,6 +79,7 @@ import {
   SimulatedTimeOption,
   StudentRecord,
   SubmittedReport,
+  TreasurerTab,
   UndoToastState,
 } from './types/journal';
 import {
@@ -77,7 +90,9 @@ import {
 } from './utils/dateFormat';
 import {
   parseAnnouncementsFromStorage,
+  parseFeePaymentsFromStorage,
   parseParentAccountFromStorage,
+  parseSavingsTransactionsFromStorage,
   parseSchoolProfileFromStorage,
   safeWriteStorageJson,
 } from './utils/safeStorage';
@@ -85,11 +100,17 @@ import {
 const PROFILE_STORAGE_KEY = 'jurnal_ceria_profile_v1';
 const PARENT_ACCOUNT_STORAGE_KEY = 'jurnal_ceria_parent_account_v1';
 const ANNOUNCEMENTS_STORAGE_KEY = 'jurnal_ceria_announcements_v1';
+const FEE_PAYMENTS_STORAGE_KEY = 'jurnal_ceria_treasurer_fees_v1';
+const SAVINGS_STORAGE_KEY = 'jurnal_ceria_treasurer_savings_v1';
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<'guru' | 'ibu'>('guru');
+  const [viewMode, setViewMode] = useState<'guru' | 'ibu' | 'bendahara'>('guru');
   const [activeTab, setActiveTab] = useState<AppTab>('beranda');
   const [parentTab, setParentTab] = useState<ParentTab>('beranda');
+  const [treasurerTab, setTreasurerTab] = useState<TreasurerTab>('beranda');
+  const [sppShortcutFilter, setSppShortcutFilter] = useState<
+    'all' | 'pending' | 'paid'
+  >('all');
   const [students, setStudents] = useState<StudentRecord[]>(INITIAL_STUDENTS);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [selectedStudentInfo, setSelectedStudentInfo] = useState<StudentRecord | null>(null);
@@ -150,10 +171,43 @@ export default function App() {
   const [announcements, setAnnouncements] = useState<SchoolAnnouncement[]>(() =>
     parseAnnouncementsFromStorage(ANNOUNCEMENTS_STORAGE_KEY, INITIAL_SCHOOL_ANNOUNCEMENTS)
   );
+  const [feePayments, setFeePayments] = useState<FeePaymentRecord[]>(() =>
+    parseFeePaymentsFromStorage(FEE_PAYMENTS_STORAGE_KEY, INITIAL_CLASS_FEE_PAYMENTS)
+  );
+  const [savingsTransactions, setSavingsTransactions] = useState<
+    SavingsTransaction[]
+  >(() =>
+    parseSavingsTransactionsFromStorage(
+      SAVINGS_STORAGE_KEY,
+      INITIAL_CLASS_SAVINGS_TRANSACTIONS
+    )
+  );
   const [pinModalTarget, setPinModalTarget] = useState<'guru' | 'ibu' | null>(null);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const [showPinInput, setShowPinInput] = useState(false);
+
+  const [selectedBendaharaClass, setSelectedBendaharaClass] = useState<string>('Semua Kelas');
+
+  const filteredStudentsForTreasurer = useMemo(() => {
+    if (selectedBendaharaClass === 'Semua Kelas') return students;
+    return students.filter((s) => s.className === selectedBendaharaClass);
+  }, [students, selectedBendaharaClass]);
+
+  const filteredStudentIdsForTreasurer = useMemo(
+    () => new Set(filteredStudentsForTreasurer.map((s) => s.id)),
+    [filteredStudentsForTreasurer]
+  );
+
+  const filteredFeePaymentsForTreasurer = useMemo(() => {
+    if (selectedBendaharaClass === 'Semua Kelas') return feePayments;
+    return feePayments.filter((p) => filteredStudentIdsForTreasurer.has(p.studentId || ''));
+  }, [feePayments, selectedBendaharaClass, filteredStudentIdsForTreasurer]);
+
+  const filteredSavingsTransactionsForTreasurer = useMemo(() => {
+    if (selectedBendaharaClass === 'Semua Kelas') return savingsTransactions;
+    return savingsTransactions.filter((tx) => filteredStudentIdsForTreasurer.has(tx.studentId || ''));
+  }, [savingsTransactions, selectedBendaharaClass, filteredStudentIdsForTreasurer]);
 
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     try {
@@ -222,6 +276,22 @@ export default function App() {
   const bimaStudent = useMemo(
     () => students.find((s) => s.id === 's2') ?? students[1] ?? students[0],
     [students]
+  );
+
+  const bimaFeePayments = useMemo(
+    () =>
+      feePayments.filter(
+        (item) => (item.studentId ?? 's2') === bimaStudent.id
+      ),
+    [feePayments, bimaStudent.id]
+  );
+
+  const bimaSavingsTransactions = useMemo(
+    () =>
+      savingsTransactions.filter(
+        (item) => (item.studentId ?? 's2') === bimaStudent.id
+      ),
+    [savingsTransactions, bimaStudent.id]
   );
 
   const filteredStudents = useMemo(() => {
@@ -475,10 +545,151 @@ export default function App() {
     showNoticeToast('✓ Pengumuman berhasil dihapus');
   };
 
+  const handleMarkFeePaid = (paymentId: string, method: string) => {
+    const targetRecord = feePayments.find((item) => item.id === paymentId);
+    const receiptSuffix = String(Date.now()).slice(-4);
+    const nextList = feePayments.map((item) =>
+      item.id === paymentId
+        ? {
+            ...item,
+            status: 'paid' as const,
+            paidDate: todayDate,
+            paymentMethod: method,
+            receiptNumber:
+              item.receiptNumber ||
+              `KW-JC-${new Date().getFullYear()}-${receiptSuffix}`,
+          }
+        : item
+    );
+    setFeePayments(nextList);
+    safeWriteStorageJson(FEE_PAYMENTS_STORAGE_KEY, nextList);
+    showNoticeToast(
+      `✓ SPP ${targetRecord?.studentName ?? 'siswa'} ditandai lunas`
+    );
+  };
+
+  const handleCreateBulkBills = (payload: {
+    title: string;
+    periodLabel: string;
+    year: number;
+    amount: number;
+    dueDate: string;
+    targetClass?: string;
+  }) => {
+    const targetStudents =
+      !payload.targetClass || payload.targetClass === 'Semua Kelas'
+        ? students
+        : students.filter((s) => s.className === payload.targetClass);
+
+    const newBills: FeePaymentRecord[] = [];
+    for (const student of targetStudents) {
+      const alreadyExists = feePayments.some(
+        (p) =>
+          (p.studentId ?? 's2') === student.id &&
+          p.periodLabel.toLowerCase() === payload.periodLabel.toLowerCase()
+      );
+      if (alreadyExists) continue;
+      newBills.push({
+        id: `spp-${student.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        studentId: student.id,
+        studentName: student.fullName,
+        title: payload.title,
+        periodLabel: payload.periodLabel,
+        year: payload.year,
+        amount: payload.amount,
+        status: 'pending',
+        dueDate: payload.dueDate,
+        className: student.className,
+      });
+    }
+
+    if (newBills.length === 0) {
+      const scopeLabel =
+        payload.targetClass && payload.targetClass !== 'Semua Kelas'
+          ? `siswa di ${payload.targetClass}`
+          : 'siswa';
+      showNoticeToast(`Semua ${scopeLabel} sudah memiliki tagihan ${payload.periodLabel}`);
+      return;
+    }
+
+    const nextList = [...newBills, ...feePayments];
+    setFeePayments(nextList);
+    safeWriteStorageJson(FEE_PAYMENTS_STORAGE_KEY, nextList);
+    showNoticeToast(
+      `✓ ${newBills.length} tagihan ${payload.periodLabel} berhasil diterbitkan`
+    );
+  };
+
+  const handleCreateIndividualBill = (payload: {
+    studentId: string;
+    title: string;
+    periodLabel: string;
+    year: number;
+    amount: number;
+    dueDate: string;
+    note?: string;
+  }) => {
+    const student = students.find((s) => s.id === payload.studentId);
+    const finalTitle = payload.note?.trim()
+      ? `${payload.title.trim()} (${payload.note.trim()})`
+      : payload.title.trim();
+
+    const newBill: FeePaymentRecord = {
+      id: `spp-${payload.studentId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      studentId: payload.studentId,
+      studentName: student?.fullName ?? 'Siswa',
+      className: student?.className ?? 'Kel. Bintang Kejora',
+      title: finalTitle,
+      periodLabel: payload.periodLabel,
+      year: payload.year,
+      amount: payload.amount,
+      status: 'pending',
+      dueDate: payload.dueDate,
+      note: payload.note?.trim(),
+    };
+
+    const nextList = [newBill, ...feePayments];
+    setFeePayments(nextList);
+    safeWriteStorageJson(FEE_PAYMENTS_STORAGE_KEY, nextList);
+    showNoticeToast(
+      `✓ Tagihan untuk ${student?.name ?? 'siswa'} berhasil diterbitkan`
+    );
+  };
+
+  const handleAddSavingsTransaction = (payload: {
+    studentId: string;
+    type: 'deposit' | 'withdrawal';
+    amount: number;
+    date: string;
+    note: string;
+  }) => {
+    const targetStudent = students.find((s) => s.id === payload.studentId);
+    const created: SavingsTransaction = {
+      id: `sav-${payload.studentId}-${Date.now()}`,
+      studentId: payload.studentId,
+      studentName: targetStudent?.fullName ?? 'Siswa',
+      className: targetStudent?.className ?? 'Kel. Bintang Kejora',
+      type: payload.type,
+      amount: payload.amount,
+      date: payload.date || todayDate,
+      note: payload.note,
+    };
+    const nextList = [created, ...savingsTransactions];
+    setSavingsTransactions(nextList);
+    safeWriteStorageJson(SAVINGS_STORAGE_KEY, nextList);
+    showNoticeToast(
+      `✓ ${payload.type === 'deposit' ? 'Setoran' : 'Penarikan'} tabungan ${
+        targetStudent?.name ?? 'siswa'
+      } dicatat`
+    );
+  };
+
   const handleNavigateTourTab = useCallback(
-    (tab: AppTab | ParentTab) => {
+    (tab: AppTab | ParentTab | TreasurerTab) => {
       if (viewMode === 'guru') {
         setActiveTab(tab as AppTab);
+      } else if (viewMode === 'bendahara') {
+        setTreasurerTab(tab as TreasurerTab);
       } else {
         setParentTab(tab as ParentTab);
       }
@@ -532,6 +743,15 @@ export default function App() {
       return;
     }
     setViewMode('ibu');
+  };
+
+  const handleRequestSwitchToBendahara = () => {
+    if (viewMode === 'bendahara') return;
+    setIsHelpOpen(false);
+    setActiveTourGuide(null);
+    setActiveTourStepId(null);
+    setSppShortcutFilter('all');
+    setViewMode('bendahara');
   };
 
   const handleSubmitPinUnlock = (e: React.FormEvent) => {
@@ -619,7 +839,9 @@ export default function App() {
                 JURNAL CERIA
               </h1>
               <p className="whitespace-nowrap text-[10px] sm:text-xs font-semibold text-sky-700 tabular-nums leading-tight mt-0.5 dark:text-teal-300">
-                {schoolProfile.schoolName}
+                {viewMode === 'bendahara'
+                  ? 'Portal Bendahara'
+                  : schoolProfile.schoolName}
               </p>
             </div>
           </div>
@@ -669,6 +891,7 @@ export default function App() {
               activeRole={viewMode}
               onSelectGuru={handleRequestSwitchToGuru}
               onSelectIbu={handleRequestSwitchToIbu}
+              onSelectBendahara={handleRequestSwitchToBendahara}
               onSelectComingSoon={(roleLabel) =>
                 showNoticeToast(`Simulasi peran ${roleLabel} segera hadir`)
               }
@@ -724,7 +947,7 @@ export default function App() {
               <ParentTabunganView
                 student={bimaStudent}
                 className={schoolProfile.className}
-                transactions={INITIAL_SAVINGS_TRANSACTIONS}
+                transactions={bimaSavingsTransactions}
                 todayDate={todayDate}
                 schoolName={schoolProfile.schoolName}
                 teacherName={homeroomTeacherName}
@@ -751,7 +974,7 @@ export default function App() {
                 student={bimaStudent}
                 className={schoolProfile.className}
                 schoolName={schoolProfile.schoolName}
-                payments={INITIAL_FEE_PAYMENTS}
+                payments={bimaFeePayments}
                 tourResetKey={administrasiTourResetCount}
                 activeTourStepId={
                   activeTourGuide?.id === 'ibu-administrasi' ? activeTourStepId : null
@@ -759,6 +982,113 @@ export default function App() {
                 onNotice={showNoticeToast}
               />
             )}
+          </div>
+        ) : viewMode === 'bendahara' ? (
+          <div className="space-y-3">
+            {/* Global Class Switcher Pill Bar for Bendahara */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none not-italic">
+              {[
+                'Semua Kelas',
+                'Kel. Bintang Kejora',
+                'Kel. Pelangi Ceria',
+                'Kel. Matahari Pagi',
+              ].map((cOpt) => {
+                const active = selectedBendaharaClass === cOpt;
+                return (
+                  <button
+                    key={cOpt}
+                    type="button"
+                    onClick={() => setSelectedBendaharaClass(cOpt)}
+                    className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white shadow-xs'
+                        : 'border border-slate-200/80 bg-white/90 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {cOpt}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div key={treasurerTab} className="animate-tab-enter">
+              {treasurerTab === 'beranda' && (
+                <TreasurerBerandaView
+                  students={filteredStudentsForTreasurer}
+                  allStudents={students}
+                  feePayments={filteredFeePaymentsForTreasurer}
+                  savingsTransactions={filteredSavingsTransactionsForTreasurer}
+                  allSavingsTransactions={savingsTransactions}
+                  className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
+                  selectedClass={selectedBendaharaClass}
+                  todayDate={todayDate}
+                  onNavigateTab={(nextTab) => {
+                    setSppShortcutFilter('all');
+                    setTreasurerTab(nextTab);
+                  }}
+                  onVerifySppShortcut={() => {
+                    setSppShortcutFilter('pending');
+                    setTreasurerTab('spp');
+                  }}
+                  onAddSavingsTransaction={handleAddSavingsTransaction}
+                />
+              )}
+
+              {treasurerTab === 'spp' && (
+                <TreasurerSppView
+                  students={filteredStudentsForTreasurer}
+                  allStudents={students}
+                  feePayments={filteredFeePaymentsForTreasurer}
+                  schoolName={schoolProfile.schoolName}
+                  className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
+                  selectedClass={selectedBendaharaClass}
+                  todayDate={todayDate}
+                  initialStatusFilter={sppShortcutFilter}
+                  onMarkPaid={handleMarkFeePaid}
+                  onCreateBulkBills={handleCreateBulkBills}
+                  onCreateIndividualBill={handleCreateIndividualBill}
+                  onNotice={showNoticeToast}
+                />
+              )}
+
+              {treasurerTab === 'tabungan' && (
+                <TreasurerTabunganView
+                  students={filteredStudentsForTreasurer}
+                  allStudents={students}
+                  savingsTransactions={filteredSavingsTransactionsForTreasurer}
+                  allSavingsTransactions={savingsTransactions}
+                  schoolName={schoolProfile.schoolName}
+                  className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
+                  selectedClass={selectedBendaharaClass}
+                  todayDate={todayDate}
+                  onAddTransaction={handleAddSavingsTransaction}
+                />
+              )}
+
+              {treasurerTab === 'riwayat' && (
+                <TreasurerRiwayatView
+                  students={filteredStudentsForTreasurer}
+                  feePayments={filteredFeePaymentsForTreasurer}
+                  savingsTransactions={filteredSavingsTransactionsForTreasurer}
+                  schoolName={schoolProfile.schoolName}
+                  className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
+                  todayDate={todayDate}
+                  onNotice={showNoticeToast}
+                />
+              )}
+
+              {treasurerTab === 'laporan' && (
+                <TreasurerLaporanView
+                  students={filteredStudentsForTreasurer}
+                  feePayments={filteredFeePaymentsForTreasurer}
+                  savingsTransactions={filteredSavingsTransactionsForTreasurer}
+                  schoolName={schoolProfile.schoolName}
+                  className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
+                  academicYear={schoolProfile.academicYear}
+                  todayDate={todayDate}
+                />
+              )}
+            </div>
           </div>
         ) : (
           <div key={activeTab} className="animate-tab-enter">
@@ -1270,6 +1600,20 @@ export default function App() {
             onSave={handleSaveParentAccount}
           />
         </>
+      )}
+
+      {/* Treasurer Portal Bottom Navigation */}
+      {viewMode === 'bendahara' && (
+        <TreasurerBottomNav
+          activeTab={treasurerTab}
+          onChangeTab={(nextTab) => {
+            if (nextTab !== treasurerTab && window.scrollY > 40) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            setSppShortcutFilter('all');
+            setTreasurerTab(nextTab);
+          }}
+        />
       )}
 
       <UndoToast toast={undoToast} />

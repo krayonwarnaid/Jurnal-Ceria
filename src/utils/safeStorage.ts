@@ -1,7 +1,9 @@
 import {
   AnnouncementCategory,
   ClassTeacher,
+  FeePaymentRecord,
   ParentAccountConfig,
+  SavingsTransaction,
   SchoolAnnouncement,
   SchoolProfileConfig,
   TeacherRole,
@@ -186,4 +188,103 @@ export function parseCustomTagsFromStorage(
 
   return result;
 }
+
+export function parseFeePaymentsFromStorage(
+  key: string,
+  fallback: FeePaymentRecord[]
+): FeePaymentRecord[] {
+  const parsed = safeReadStorageJson(key);
+  if (!Array.isArray(parsed)) return fallback;
+
+  const valid: FeePaymentRecord[] = [];
+  for (let i = 0; i < parsed.length; i += 1) {
+    const item = parsed[i];
+    if (!isPlainObject(item)) continue;
+    const periodLabel =
+      typeof item.periodLabel === 'string' ? item.periodLabel.trim() : '';
+    const title = typeof item.title === 'string' ? item.title.trim() : '';
+    const dueDate = typeof item.dueDate === 'string' ? item.dueDate.trim() : '';
+    const amount =
+      typeof item.amount === 'number' && Number.isFinite(item.amount) && item.amount >= 0
+        ? item.amount
+        : NaN;
+    const year =
+      typeof item.year === 'number' && Number.isFinite(item.year) ? item.year : 2026;
+    if (!periodLabel || !title || !dueDate || !Number.isFinite(amount)) continue;
+
+    const status = item.status === 'paid' ? 'paid' : 'pending';
+    valid.push({
+      id:
+        typeof item.id === 'string' && item.id.trim()
+          ? item.id
+          : `fee-safe-${i}`,
+      studentId:
+        typeof item.studentId === 'string' && item.studentId.trim()
+          ? item.studentId
+          : 's2',
+      studentName:
+        typeof item.studentName === 'string' && item.studentName.trim()
+          ? item.studentName
+          : undefined,
+      periodLabel,
+      year,
+      title,
+      amount,
+      status,
+      dueDate,
+      paidDate: typeof item.paidDate === 'string' ? item.paidDate : undefined,
+      receiptNumber:
+        typeof item.receiptNumber === 'string' ? item.receiptNumber : undefined,
+      paymentMethod:
+        typeof item.paymentMethod === 'string' ? item.paymentMethod : undefined,
+    });
+  }
+
+  return valid.length > 0 ? valid : fallback;
+}
+
+export function parseSavingsTransactionsFromStorage(
+  key: string,
+  fallback: SavingsTransaction[]
+): SavingsTransaction[] {
+  const parsed = safeReadStorageJson(key);
+  if (!Array.isArray(parsed)) return fallback;
+
+  const valid: SavingsTransaction[] = [];
+  for (let i = 0; i < parsed.length; i += 1) {
+    const item = parsed[i];
+    if (!isPlainObject(item)) continue;
+    const date = typeof item.date === 'string' ? item.date.trim() : '';
+    const amount =
+      typeof item.amount === 'number' && Number.isFinite(item.amount) && item.amount > 0
+        ? item.amount
+        : NaN;
+    if (!date || !Number.isFinite(amount)) continue;
+
+    valid.push({
+      id:
+        typeof item.id === 'string' && item.id.trim()
+          ? item.id
+          : `sav-safe-${i}`,
+      studentId:
+        typeof item.studentId === 'string' && item.studentId.trim()
+          ? item.studentId
+          : 's2',
+      studentName:
+        typeof item.studentName === 'string' && item.studentName.trim()
+          ? item.studentName
+          : undefined,
+      date,
+      type: item.type === 'withdrawal' ? 'withdrawal' : 'deposit',
+      amount,
+      note:
+        typeof item.note === 'string' && item.note.trim()
+          ? item.note.trim()
+          : 'Transaksi tabungan',
+    });
+  }
+
+  return valid.length > 0 ? valid : fallback;
+}
+
 

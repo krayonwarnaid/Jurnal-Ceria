@@ -1,12 +1,17 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, X } from 'lucide-react';
-import { GURU_TOUR_GUIDES, IBU_TOUR_GUIDES, TourGuide } from '../data/tourGuides';
+import {
+  BENDAHARA_TOUR_GUIDES,
+  GURU_TOUR_GUIDES,
+  IBU_TOUR_GUIDES,
+  TourGuide,
+} from '../data/tourGuides';
 import { ZenoAvatar } from './ZenoAvatar';
 
 interface HelpCenterModalProps {
   isOpen: boolean;
-  role: 'guru' | 'ibu';
+  role: 'guru' | 'ibu' | 'bendahara';
   onClose: () => void;
   onSelectGuide: (guide: TourGuide) => void;
 }
@@ -103,6 +108,41 @@ const GUIDE_CARD_STYLES: Record<string, CardPresentation> = {
       'bg-rose-50/90 border-rose-200/70 hover:border-rose-300 dark:bg-rose-500/10 dark:border-rose-500/20 dark:hover:border-rose-400/40',
     iconColorClass: 'text-rose-600 dark:text-rose-300',
   },
+  'bendahara-beranda': {
+    label: 'Beranda',
+    sub: 'Ringkasan kas masuk & aksi cepat',
+    cardClass:
+      'bg-sky-50/90 border-sky-200/70 hover:border-sky-300 dark:bg-sky-500/10 dark:border-sky-500/20 dark:hover:border-sky-400/40',
+    iconColorClass: 'text-sky-600 dark:text-sky-300',
+  },
+  'bendahara-spp': {
+    label: 'SPP',
+    sub: 'Tagihan massal, verifikasi & kuitansi',
+    cardClass:
+      'bg-emerald-50/90 border-emerald-200/70 hover:border-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:hover:border-emerald-400/40',
+    iconColorClass: 'text-emerald-600 dark:text-emerald-300',
+  },
+  'bendahara-tabungan': {
+    label: 'Tabungan',
+    sub: 'Setoran, penarikan & mutasi siswa',
+    cardClass:
+      'bg-teal-50/90 border-teal-200/70 hover:border-teal-300 dark:bg-teal-500/10 dark:border-teal-500/20 dark:hover:border-teal-400/40',
+    iconColorClass: 'text-teal-600 dark:text-teal-300',
+  },
+  'bendahara-laporan': {
+    label: 'Laporan',
+    sub: 'Grafik arus kas & cetak PDF A4',
+    cardClass:
+      'bg-indigo-50/90 border-indigo-200/70 hover:border-indigo-300 dark:bg-indigo-500/10 dark:border-indigo-500/20 dark:hover:border-indigo-400/40',
+    iconColorClass: 'text-indigo-600 dark:text-indigo-300',
+  },
+  'bendahara-riwayat': {
+    label: 'Riwayat',
+    sub: 'Arsip mutasi SPP & tabungan kronologis',
+    cardClass:
+      'bg-amber-50/90 border-amber-200/70 hover:border-amber-300 dark:bg-amber-500/10 dark:border-amber-500/20 dark:hover:border-amber-400/40',
+    iconColorClass: 'text-amber-600 dark:text-amber-300',
+  },
 };
 
 export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
@@ -122,8 +162,18 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  const guides = role === 'guru' ? GURU_TOUR_GUIDES : IBU_TOUR_GUIDES;
-  const portalLabel = role === 'guru' ? 'Portal Guru' : 'Portal Ibu';
+  const guides =
+    role === 'guru'
+      ? GURU_TOUR_GUIDES
+      : role === 'bendahara'
+        ? BENDAHARA_TOUR_GUIDES
+        : IBU_TOUR_GUIDES;
+  const portalLabel =
+    role === 'guru'
+      ? 'Portal Guru'
+      : role === 'bendahara'
+        ? 'Portal Bendahara'
+        : 'Portal Ibu';
 
   return createPortal(
     <div
