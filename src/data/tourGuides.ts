@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { AppTab, ParentTab, TreasurerTab } from '../types/journal';
+import { MoneyBagIcon } from '../components/MoneyBagIcon';
 
 export interface TourStep {
   id: string;
@@ -527,7 +528,7 @@ export const BENDAHARA_TOUR_GUIDES: TourGuide[] = [
   {
     id: 'bendahara-spp',
     role: 'bendahara',
-    title: 'Panduan SPP',
+    title: 'Panduan Administrasi',
     shortDesc: 'Kelola tagihan massal, verifikasi lunas & kuitansi',
     icon: Wallet,
     targetTab: 'spp',
@@ -535,9 +536,9 @@ export const BENDAHARA_TOUR_GUIDES: TourGuide[] = [
       {
         id: 'bendahara-spp-controls',
         selector: '[data-tour="bendahara-spp-controls"]',
-        title: 'Filter, Cari & Buat Tagihan Massal',
+        title: 'Filter, Cari & Buat Tagihan',
         description:
-          'Saring status Semua, Belum Lunas, atau Lunas per bulan, cari nama siswa, atau ketuk + Buat Tagihan Massal untuk menerbitkan tagihan serentak ke seluruh kelas.',
+          'Saring status Semua, Belum Lunas, atau Lunas per bulan dan kelas, cari nama siswa, atau ketuk + Buat Tagihan untuk menerbitkan tagihan massal maupun perorangan.',
         tab: 'spp',
       },
       {
@@ -555,7 +556,7 @@ export const BENDAHARA_TOUR_GUIDES: TourGuide[] = [
     role: 'bendahara',
     title: 'Panduan Tabungan',
     shortDesc: 'Catat setoran, penarikan & cetak mutasi A4',
-    icon: PiggyBank,
+    icon: MoneyBagIcon,
     targetTab: 'tabungan',
     steps: [
       {

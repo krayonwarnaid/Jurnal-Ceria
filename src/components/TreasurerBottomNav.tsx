@@ -1,6 +1,7 @@
 import React from 'react';
-import { BarChart3, Home, PiggyBank, ReceiptText, Wallet } from 'lucide-react';
+import { BarChart3, Home, ReceiptText, Wallet } from 'lucide-react';
 import { TreasurerTab } from '../types/journal';
+import { MoneyBagIcon } from './MoneyBagIcon';
 
 interface TreasurerBottomNavProps {
   activeTab: TreasurerTab;
@@ -17,8 +18,8 @@ export const TreasurerBottomNav: React.FC<TreasurerBottomNavProps> = ({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: 'beranda', label: 'Beranda', icon: Home },
-    { id: 'spp', label: 'SPP', icon: Wallet },
-    { id: 'tabungan', label: 'Tabungan', icon: PiggyBank },
+    { id: 'spp', label: 'Administrasi', icon: Wallet },
+    { id: 'tabungan', label: 'Tabungan', icon: MoneyBagIcon },
     { id: 'riwayat', label: 'Riwayat', icon: ReceiptText },
     { id: 'laporan', label: 'Laporan', icon: BarChart3 },
   ];
@@ -69,7 +70,7 @@ export const TreasurerBottomNav: React.FC<TreasurerBottomNavProps> = ({
                   aria-hidden="true"
                 />
                 <span
-                  className={`text-[10px] sm:text-[11px] leading-none whitespace-nowrap transition-all duration-200 ease-out ${
+                  className={`text-[10px] leading-tight whitespace-nowrap transition-all duration-200 ease-out ${
                     isActive ? 'opacity-100 scale-[1.03]' : 'opacity-85 scale-100'
                   }`}
                 >

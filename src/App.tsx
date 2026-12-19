@@ -50,28 +50,16 @@ import {
   TreasurerTabunganView,
 } from './components/TreasurerPortalTabs';
 import { UndoToast } from './components/UndoToast';
+import { StudentFormPayload, useJournalData } from './context/JournalDataContext';
 import { TourGuide, TourStep } from './data/tourGuides';
-import {
-  INITIAL_SCHOOL_ANNOUNCEMENTS,
-  TEACHER_WHATSAPP_NUMBER,
-} from './data/parentPortalData';
-import {
-  INITIAL_CLASS_FEE_PAYMENTS,
-  INITIAL_CLASS_SAVINGS_TRANSACTIONS,
-} from './data/treasurerData';
+import { TEACHER_WHATSAPP_NUMBER } from './data/parentPortalData';
 import { INITIAL_SUBMITTED_REPORTS } from './data/reportHistory';
-import {
-  DEFAULT_SCHOOL_PROFILE,
-  INITIAL_SCHEDULE_ITEMS,
-  INITIAL_STUDENTS,
-} from './data/students';
+import { INITIAL_SCHEDULE_ITEMS } from './data/students';
 import {
   AppTab,
-  FeePaymentRecord,
   HomeActivityConfig,
   ParentAccountConfig,
   ParentTab,
-  SavingsTransaction,
   ScheduleItem,
   SchoolAnnouncement,
   SchoolProfileConfig,
@@ -88,22 +76,31 @@ import {
   getCurrentWibTimeString,
   parseTimeToMinutes,
 } from './utils/dateFormat';
-import {
-  parseAnnouncementsFromStorage,
-  parseFeePaymentsFromStorage,
-  parseParentAccountFromStorage,
-  parseSavingsTransactionsFromStorage,
-  parseSchoolProfileFromStorage,
-  safeWriteStorageJson,
-} from './utils/safeStorage';
-
-const PROFILE_STORAGE_KEY = 'jurnal_ceria_profile_v1';
-const PARENT_ACCOUNT_STORAGE_KEY = 'jurnal_ceria_parent_account_v1';
-const ANNOUNCEMENTS_STORAGE_KEY = 'jurnal_ceria_announcements_v1';
-const FEE_PAYMENTS_STORAGE_KEY = 'jurnal_ceria_treasurer_fees_v1';
-const SAVINGS_STORAGE_KEY = 'jurnal_ceria_treasurer_savings_v1';
 
 export default function App() {
+  const {
+    students,
+    classOptions,
+    feePayments,
+    savingsTransactions,
+    schoolProfile,
+    parentAccount,
+    announcements,
+    addStudent,
+    updateStudent,
+    deleteStudent,
+    updateStudentDailyStatus,
+    restoreStudentSnapshot,
+    markFeePaid,
+    createBulkBills,
+    createIndividualBill,
+    addSavingsTransaction,
+    saveSchoolProfile,
+    saveParentAccount,
+    saveAnnouncement,
+    deleteAnnouncement,
+  } = useJournalData();
+
   const [viewMode, setViewMode] = useState<'guru' | 'ibu' | 'bendahara'>('guru');
   const [activeTab, setActiveTab] = useState<AppTab>('beranda');
   const [parentTab, setParentTab] = useState<ParentTab>('beranda');
@@ -111,7 +108,6 @@ export default function App() {
   const [sppShortcutFilter, setSppShortcutFilter] = useState<
     'all' | 'pending' | 'paid'
   >('all');
-  const [students, setStudents] = useState<StudentRecord[]>(INITIAL_STUDENTS);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [selectedStudentInfo, setSelectedStudentInfo] = useState<StudentRecord | null>(null);
   const [studentViewMode, setStudentViewMode] = useState<'list' | 'grid'>('list');
@@ -141,21 +137,6 @@ export default function App() {
     Record<string, SharedMiniReport>
   >({});
 
-  const [schoolProfile, setSchoolProfile] = useState<SchoolProfileConfig>(() =>
-    parseSchoolProfileFromStorage(PROFILE_STORAGE_KEY, DEFAULT_SCHOOL_PROFILE)
-  );
-
-  const [parentAccount, setParentAccount] = useState<ParentAccountConfig>(() => {
-    const fallbackParentName = INITIAL_STUDENTS[1]?.parentName || 'Ayah Hendra';
-    const fallback: ParentAccountConfig = {
-      parentName: fallbackParentName,
-      whatsappNumber: '+6281234567890',
-      pinLockEnabled: false,
-      parentPin: '',
-    };
-    return parseParentAccountFromStorage(PARENT_ACCOUNT_STORAGE_KEY, fallback);
-  });
-
   const [isParentAccountModalOpen, setIsParentAccountModalOpen] = useState(false);
   const [isAnnouncementModalOpen, setIsAnnouncementModalOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -168,26 +149,27 @@ export default function App() {
   const [kelasTourResetCount, setKelasTourResetCount] = useState(0);
   const [announcementTourResetCount, setAnnouncementTourResetCount] = useState(0);
   const [administrasiTourResetCount, setAdministrasiTourResetCount] = useState(0);
-  const [announcements, setAnnouncements] = useState<SchoolAnnouncement[]>(() =>
-    parseAnnouncementsFromStorage(ANNOUNCEMENTS_STORAGE_KEY, INITIAL_SCHOOL_ANNOUNCEMENTS)
-  );
-  const [feePayments, setFeePayments] = useState<FeePaymentRecord[]>(() =>
-    parseFeePaymentsFromStorage(FEE_PAYMENTS_STORAGE_KEY, INITIAL_CLASS_FEE_PAYMENTS)
-  );
-  const [savingsTransactions, setSavingsTransactions] = useState<
-    SavingsTransaction[]
-  >(() =>
-    parseSavingsTransactionsFromStorage(
-      SAVINGS_STORAGE_KEY,
-      INITIAL_CLASS_SAVINGS_TRANSACTIONS
-    )
-  );
   const [pinModalTarget, setPinModalTarget] = useState<'guru' | 'ibu' | null>(null);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const [showPinInput, setShowPinInput] = useState(false);
 
   const [selectedBendaharaClass, setSelectedBendaharaClass] = useState<string>('Semua Kelas');
+
+  const allStudentIds = useMemo(
+    () => new Set(students.map((s) => s.id)),
+    [students]
+  );
+
+  const allLiveFeePayments = useMemo(
+    () => feePayments.filter((p) => allStudentIds.has(p.studentId || '')),
+    [feePayments, allStudentIds]
+  );
+
+  const allLiveSavingsTransactions = useMemo(
+    () => savingsTransactions.filter((tx) => allStudentIds.has(tx.studentId || '')),
+    [savingsTransactions, allStudentIds]
+  );
 
   const filteredStudentsForTreasurer = useMemo(() => {
     if (selectedBendaharaClass === 'Semua Kelas') return students;
@@ -199,15 +181,21 @@ export default function App() {
     [filteredStudentsForTreasurer]
   );
 
-  const filteredFeePaymentsForTreasurer = useMemo(() => {
-    if (selectedBendaharaClass === 'Semua Kelas') return feePayments;
-    return feePayments.filter((p) => filteredStudentIdsForTreasurer.has(p.studentId || ''));
-  }, [feePayments, selectedBendaharaClass, filteredStudentIdsForTreasurer]);
+  const filteredFeePaymentsForTreasurer = useMemo(
+    () =>
+      allLiveFeePayments.filter((p) =>
+        filteredStudentIdsForTreasurer.has(p.studentId || '')
+      ),
+    [allLiveFeePayments, filteredStudentIdsForTreasurer]
+  );
 
-  const filteredSavingsTransactionsForTreasurer = useMemo(() => {
-    if (selectedBendaharaClass === 'Semua Kelas') return savingsTransactions;
-    return savingsTransactions.filter((tx) => filteredStudentIdsForTreasurer.has(tx.studentId || ''));
-  }, [savingsTransactions, selectedBendaharaClass, filteredStudentIdsForTreasurer]);
+  const filteredSavingsTransactionsForTreasurer = useMemo(
+    () =>
+      allLiveSavingsTransactions.filter((tx) =>
+        filteredStudentIdsForTreasurer.has(tx.studentId || '')
+      ),
+    [allLiveSavingsTransactions, filteredStudentIdsForTreasurer]
+  );
 
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     try {
@@ -376,11 +364,12 @@ export default function App() {
   }, [activeScheduleItem, scheduleItems]);
 
   const parentWhatsappUrl = useMemo(() => {
-    const openingText = `Halo Bu Guru ${schoolProfile.className}, saya orang tua dari ${bimaStudent.fullName} ingin berdiskusi singkat mengenai perkembangan ananda tanggal ${todayDate}. Terima kasih.`;
+    const activeClass = bimaStudent?.className || schoolProfile.className;
+    const openingText = `Halo Bu Guru ${activeClass}, saya orang tua dari ${bimaStudent.fullName} ingin berdiskusi singkat mengenai perkembangan ananda tanggal ${todayDate}. Terima kasih.`;
     return `https://wa.me/${TEACHER_WHATSAPP_NUMBER}?text=${encodeURIComponent(
       openingText
     )}`;
-  }, [schoolProfile.className, bimaStudent.fullName, todayDate]);
+  }, [bimaStudent.className, bimaStudent.fullName, schoolProfile.className, todayDate]);
 
   const showUndoToast = (message: string, onUndo: () => void) => {
     clearToastTimer();
@@ -429,20 +418,37 @@ export default function App() {
     const previousStudent = students.find((s) => s.id === studentId);
     if (!previousStudent) return;
 
-    setStudents((prev) =>
-      prev.map((student) =>
-        student.id === studentId ? { ...student, ...updates } : student
-      )
-    );
+    updateStudentDailyStatus(studentId, updates);
     setSelectedStudentId(null);
 
     showUndoToast(`Tersimpan untuk ${previousStudent.name}`, () => {
-      setStudents((prev) =>
-        prev.map((student) =>
-          student.id === studentId ? previousStudent : student
-        )
-      );
+      restoreStudentSnapshot(previousStudent);
     });
+  };
+
+  const handleAddStudentFromClass = (payload: StudentFormPayload) => {
+    const created = addStudent(payload);
+    showNoticeToast(`✓ Siswa ${created.fullName} berhasil ditambahkan`);
+  };
+
+  const handleUpdateStudentFromClass = (
+    studentId: string,
+    payload: StudentFormPayload
+  ) => {
+    updateStudent(studentId, payload);
+    showNoticeToast(`✓ Data siswa ${payload.fullName} diperbarui`);
+  };
+
+  const handleDeleteStudentFromClass = (studentId: string) => {
+    const target = students.find((s) => s.id === studentId);
+    const removed = deleteStudent(studentId);
+    if (removed) {
+      if (selectedStudentId === studentId) setSelectedStudentId(null);
+      if (selectedStudentInfo?.id === studentId) setSelectedStudentInfo(null);
+      showNoticeToast(`✓ Siswa ${target?.fullName ?? ''} dihapus dari kelas`);
+    } else {
+      showNoticeToast('Minimal harus menyisakan 1 siswa aktif di kelas');
+    }
   };
 
   const handleSaveScheduleItem = (item: ScheduleItem, isNew: boolean) => {
@@ -504,14 +510,12 @@ export default function App() {
   };
 
   const handleSaveProfile = (updated: SchoolProfileConfig) => {
-    setSchoolProfile(updated);
-    safeWriteStorageJson(PROFILE_STORAGE_KEY, updated);
+    saveSchoolProfile(updated);
     showNoticeToast('✓ Pengaturan profil berhasil disimpan');
   };
 
   const handleSaveParentAccount = (updated: ParentAccountConfig) => {
-    setParentAccount(updated);
-    safeWriteStorageJson(PARENT_ACCOUNT_STORAGE_KEY, updated);
+    saveParentAccount(updated);
     setIsParentAccountModalOpen(false);
     showNoticeToast('✓ Pengaturan akun wali berhasil disimpan');
   };
@@ -520,14 +524,7 @@ export default function App() {
     item: SchoolAnnouncement,
     isNew: boolean
   ) => {
-    setAnnouncements((prev) => {
-      const safePrev = Array.isArray(prev) ? prev : [];
-      const next = isNew
-        ? [item, ...safePrev]
-        : safePrev.map((existing) => (existing.id === item.id ? item : existing));
-      safeWriteStorageJson(ANNOUNCEMENTS_STORAGE_KEY, next);
-      return next;
-    });
+    saveAnnouncement(item, isNew);
     showNoticeToast(
       isNew
         ? '✓ Pengumuman berhasil dipublikasikan ke wali murid'
@@ -536,33 +533,12 @@ export default function App() {
   };
 
   const handleDeleteAnnouncement = (id: string) => {
-    setAnnouncements((prev) => {
-      const safePrev = Array.isArray(prev) ? prev : [];
-      const next = safePrev.filter((item) => item.id !== id);
-      safeWriteStorageJson(ANNOUNCEMENTS_STORAGE_KEY, next);
-      return next;
-    });
+    deleteAnnouncement(id);
     showNoticeToast('✓ Pengumuman berhasil dihapus');
   };
 
   const handleMarkFeePaid = (paymentId: string, method: string) => {
-    const targetRecord = feePayments.find((item) => item.id === paymentId);
-    const receiptSuffix = String(Date.now()).slice(-4);
-    const nextList = feePayments.map((item) =>
-      item.id === paymentId
-        ? {
-            ...item,
-            status: 'paid' as const,
-            paidDate: todayDate,
-            paymentMethod: method,
-            receiptNumber:
-              item.receiptNumber ||
-              `KW-JC-${new Date().getFullYear()}-${receiptSuffix}`,
-          }
-        : item
-    );
-    setFeePayments(nextList);
-    safeWriteStorageJson(FEE_PAYMENTS_STORAGE_KEY, nextList);
+    const { targetRecord } = markFeePaid(paymentId, method, todayDate);
     showNoticeToast(
       `✓ SPP ${targetRecord?.studentName ?? 'siswa'} ditandai lunas`
     );
@@ -576,47 +552,13 @@ export default function App() {
     dueDate: string;
     targetClass?: string;
   }) => {
-    const targetStudents =
-      !payload.targetClass || payload.targetClass === 'Semua Kelas'
-        ? students
-        : students.filter((s) => s.className === payload.targetClass);
-
-    const newBills: FeePaymentRecord[] = [];
-    for (const student of targetStudents) {
-      const alreadyExists = feePayments.some(
-        (p) =>
-          (p.studentId ?? 's2') === student.id &&
-          p.periodLabel.toLowerCase() === payload.periodLabel.toLowerCase()
-      );
-      if (alreadyExists) continue;
-      newBills.push({
-        id: `spp-${student.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        studentId: student.id,
-        studentName: student.fullName,
-        title: payload.title,
-        periodLabel: payload.periodLabel,
-        year: payload.year,
-        amount: payload.amount,
-        status: 'pending',
-        dueDate: payload.dueDate,
-        className: student.className,
-      });
-    }
-
-    if (newBills.length === 0) {
-      const scopeLabel =
-        payload.targetClass && payload.targetClass !== 'Semua Kelas'
-          ? `siswa di ${payload.targetClass}`
-          : 'siswa';
+    const { createdCount, scopeLabel } = createBulkBills(payload);
+    if (createdCount === 0) {
       showNoticeToast(`Semua ${scopeLabel} sudah memiliki tagihan ${payload.periodLabel}`);
       return;
     }
-
-    const nextList = [...newBills, ...feePayments];
-    setFeePayments(nextList);
-    safeWriteStorageJson(FEE_PAYMENTS_STORAGE_KEY, nextList);
     showNoticeToast(
-      `✓ ${newBills.length} tagihan ${payload.periodLabel} berhasil diterbitkan`
+      `✓ ${createdCount} tagihan ${payload.periodLabel} berhasil diterbitkan`
     );
   };
 
@@ -629,28 +571,7 @@ export default function App() {
     dueDate: string;
     note?: string;
   }) => {
-    const student = students.find((s) => s.id === payload.studentId);
-    const finalTitle = payload.note?.trim()
-      ? `${payload.title.trim()} (${payload.note.trim()})`
-      : payload.title.trim();
-
-    const newBill: FeePaymentRecord = {
-      id: `spp-${payload.studentId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      studentId: payload.studentId,
-      studentName: student?.fullName ?? 'Siswa',
-      className: student?.className ?? 'Kel. Bintang Kejora',
-      title: finalTitle,
-      periodLabel: payload.periodLabel,
-      year: payload.year,
-      amount: payload.amount,
-      status: 'pending',
-      dueDate: payload.dueDate,
-      note: payload.note?.trim(),
-    };
-
-    const nextList = [newBill, ...feePayments];
-    setFeePayments(nextList);
-    safeWriteStorageJson(FEE_PAYMENTS_STORAGE_KEY, nextList);
+    const { student } = createIndividualBill(payload);
     showNoticeToast(
       `✓ Tagihan untuk ${student?.name ?? 'siswa'} berhasil diterbitkan`
     );
@@ -663,23 +584,13 @@ export default function App() {
     date: string;
     note: string;
   }) => {
-    const targetStudent = students.find((s) => s.id === payload.studentId);
-    const created: SavingsTransaction = {
-      id: `sav-${payload.studentId}-${Date.now()}`,
-      studentId: payload.studentId,
-      studentName: targetStudent?.fullName ?? 'Siswa',
-      className: targetStudent?.className ?? 'Kel. Bintang Kejora',
-      type: payload.type,
-      amount: payload.amount,
+    const { student } = addSavingsTransaction({
+      ...payload,
       date: payload.date || todayDate,
-      note: payload.note,
-    };
-    const nextList = [created, ...savingsTransactions];
-    setSavingsTransactions(nextList);
-    safeWriteStorageJson(SAVINGS_STORAGE_KEY, nextList);
+    });
     showNoticeToast(
       `✓ ${payload.type === 'deposit' ? 'Setoran' : 'Penarikan'} tabungan ${
-        targetStudent?.name ?? 'siswa'
+        student?.name ?? 'siswa'
       } dicatat`
     );
   };
@@ -928,7 +839,7 @@ export default function App() {
                 announcements={announcements}
                 homeActivity={publishedHomeActivity}
                 miniReport={sharedMiniReports[bimaStudent.id] ?? null}
-                className={schoolProfile.className}
+                className={bimaStudent?.className || schoolProfile.className}
                 schoolName={schoolProfile.schoolName}
               />
             )}
@@ -939,14 +850,14 @@ export default function App() {
                 scheduleItems={scheduleItems}
                 activeScheduleItem={activeScheduleItem}
                 activeTimeString={activeTimeString}
-                className={schoolProfile.className}
+                className={bimaStudent?.className || schoolProfile.className}
               />
             )}
 
             {parentTab === 'tabungan' && (
               <ParentTabunganView
                 student={bimaStudent}
-                className={schoolProfile.className}
+                className={bimaStudent?.className || schoolProfile.className}
                 transactions={bimaSavingsTransactions}
                 todayDate={todayDate}
                 schoolName={schoolProfile.schoolName}
@@ -962,7 +873,7 @@ export default function App() {
                 todayDate={todayDate}
                 liveAspects={todayAspects}
                 sharedMiniReports={sharedMiniReports}
-                className={schoolProfile.className}
+                className={bimaStudent?.className || schoolProfile.className}
                 schoolName={schoolProfile.schoolName}
                 teacherName={homeroomTeacherName}
                 onNotice={showNoticeToast}
@@ -972,7 +883,7 @@ export default function App() {
             {parentTab === 'keuangan' && (
               <ParentKeuanganView
                 student={bimaStudent}
-                className={schoolProfile.className}
+                className={bimaStudent?.className || schoolProfile.className}
                 schoolName={schoolProfile.schoolName}
                 payments={bimaFeePayments}
                 tourResetKey={administrasiTourResetCount}
@@ -987,12 +898,7 @@ export default function App() {
           <div className="space-y-3">
             {/* Global Class Switcher Pill Bar for Bendahara */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none not-italic">
-              {[
-                'Semua Kelas',
-                'Kel. Bintang Kejora',
-                'Kel. Pelangi Ceria',
-                'Kel. Matahari Pagi',
-              ].map((cOpt) => {
+              {['Semua Kelas', ...classOptions].map((cOpt) => {
                 const active = selectedBendaharaClass === cOpt;
                 return (
                   <button
@@ -1018,7 +924,7 @@ export default function App() {
                   allStudents={students}
                   feePayments={filteredFeePaymentsForTreasurer}
                   savingsTransactions={filteredSavingsTransactionsForTreasurer}
-                  allSavingsTransactions={savingsTransactions}
+                  allSavingsTransactions={allLiveSavingsTransactions}
                   className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
                   selectedClass={selectedBendaharaClass}
                   todayDate={todayDate}
@@ -1039,6 +945,7 @@ export default function App() {
                   students={filteredStudentsForTreasurer}
                   allStudents={students}
                   feePayments={filteredFeePaymentsForTreasurer}
+                  allFeePayments={allLiveFeePayments}
                   schoolName={schoolProfile.schoolName}
                   className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
                   selectedClass={selectedBendaharaClass}
@@ -1056,7 +963,7 @@ export default function App() {
                   students={filteredStudentsForTreasurer}
                   allStudents={students}
                   savingsTransactions={filteredSavingsTransactionsForTreasurer}
-                  allSavingsTransactions={savingsTransactions}
+                  allSavingsTransactions={allLiveSavingsTransactions}
                   schoolName={schoolProfile.schoolName}
                   className={selectedBendaharaClass === 'Semua Kelas' ? 'Seluruh Kelas' : selectedBendaharaClass}
                   selectedClass={selectedBendaharaClass}
@@ -1487,7 +1394,12 @@ export default function App() {
             {activeTab === 'profil' && (
               <ProfileView
                 profile={schoolProfile}
+                students={students}
+                classOptions={classOptions}
                 onSaveProfile={handleSaveProfile}
+                onAddStudent={handleAddStudentFromClass}
+                onUpdateStudent={handleUpdateStudentFromClass}
+                onDeleteStudent={handleDeleteStudentFromClass}
                 isTourActive={activeTourGuide?.id === 'guru-kelas'}
                 tourResetCount={kelasTourResetCount}
               />
@@ -1518,7 +1430,7 @@ export default function App() {
 
           <StudentInfoModal
             student={selectedStudentInfo}
-            className={schoolProfile.className}
+            className={selectedStudentInfo?.className || schoolProfile.className}
             parentAccountWa={
               selectedStudentInfo?.id === bimaStudent?.id
                 ? parentAccount.whatsappNumber
@@ -1594,7 +1506,7 @@ export default function App() {
           <ParentAccountModal
             isOpen={isParentAccountModalOpen}
             student={bimaStudent}
-            className={schoolProfile.className}
+            className={bimaStudent?.className || schoolProfile.className}
             account={parentAccount}
             onClose={() => setIsParentAccountModalOpen(false)}
             onSave={handleSaveParentAccount}

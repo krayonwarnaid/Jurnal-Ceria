@@ -116,8 +116,8 @@ const GUIDE_CARD_STYLES: Record<string, CardPresentation> = {
     iconColorClass: 'text-sky-600 dark:text-sky-300',
   },
   'bendahara-spp': {
-    label: 'SPP',
-    sub: 'Tagihan massal, verifikasi & kuitansi',
+    label: 'Administrasi',
+    sub: 'Tagihan SPP, verifikasi & kuitansi',
     cardClass:
       'bg-emerald-50/90 border-emerald-200/70 hover:border-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:hover:border-emerald-400/40',
     iconColorClass: 'text-emerald-600 dark:text-emerald-300',

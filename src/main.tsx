@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { JournalDataProvider } from './context/JournalDataContext';
 import './index.css';
 
 declare global {
@@ -43,7 +44,9 @@ const rootEl = document.getElementById('root');
 if (rootEl) {
   createRoot(rootEl).render(
     <ErrorBoundary>
-      <App />
+      <JournalDataProvider>
+        <App />
+      </JournalDataProvider>
     </ErrorBoundary>
   );
 }

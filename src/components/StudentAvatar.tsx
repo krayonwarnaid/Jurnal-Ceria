@@ -1,14 +1,12 @@
 import React from 'react';
+import { DEFAULT_AVATAR_FEMALE, DEFAULT_AVATAR_MALE } from '../data/students';
 import { StudentRecord } from '../types/journal';
 
 interface StudentAvatarProps {
-  student: Pick<StudentRecord, 'fullName' | 'gender' | 'photoUrl'>;
+  student: Pick<StudentRecord, 'fullName' | 'gender' | 'photoUrl' | 'avatar'>;
   sizeClass?: string;
   className?: string;
 }
-
-const DEFAULT_AVATAR_MALE = '/assets/aistudio/youth_88d356b9.png';
-const DEFAULT_AVATAR_FEMALE = '/assets/aistudio/girl_a7eec6a2.png';
 
 export const StudentAvatar: React.FC<StudentAvatarProps> = ({
   student,
@@ -18,6 +16,7 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
   const isCustomPhoto = Boolean(student.photoUrl);
   const src =
     student.photoUrl ||
+    student.avatar ||
     (student.gender === 'L' ? DEFAULT_AVATAR_MALE : DEFAULT_AVATAR_FEMALE);
 
   return (

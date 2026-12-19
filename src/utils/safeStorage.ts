@@ -1,4 +1,5 @@
 import {
+  AbsentReason,
   AnnouncementCategory,
   ClassTeacher,
   FeePaymentRecord,
@@ -6,8 +7,11 @@ import {
   SavingsTransaction,
   SchoolAnnouncement,
   SchoolProfileConfig,
+  StudentRecord,
+  StudentStatus,
   TeacherRole,
 } from '../types/journal';
+import { DEFAULT_AVATAR_FEMALE, DEFAULT_AVATAR_MALE } from '../data/students';
 
 const VALID_TEACHER_ROLES: TeacherRole[] = [
   'Wali Kelas',
@@ -226,6 +230,10 @@ export function parseFeePaymentsFromStorage(
         typeof item.studentName === 'string' && item.studentName.trim()
           ? item.studentName
           : undefined,
+      className:
+        typeof item.className === 'string' && item.className.trim()
+          ? item.className.trim()
+          : undefined,
       periodLabel,
       year,
       title,
@@ -237,10 +245,12 @@ export function parseFeePaymentsFromStorage(
         typeof item.receiptNumber === 'string' ? item.receiptNumber : undefined,
       paymentMethod:
         typeof item.paymentMethod === 'string' ? item.paymentMethod : undefined,
+      note: typeof item.note === 'string' && item.note.trim() ? item.note.trim() : undefined,
     });
   }
 
-  return valid.length > 0 ? valid : fallback;
+  if (parsed.length > 0 && valid.length === 0) return fallback;
+  return valid;
 }
 
 export function parseSavingsTransactionsFromStorage(
@@ -274,6 +284,10 @@ export function parseSavingsTransactionsFromStorage(
         typeof item.studentName === 'string' && item.studentName.trim()
           ? item.studentName
           : undefined,
+      className:
+        typeof item.className === 'string' && item.className.trim()
+          ? item.className.trim()
+          : undefined,
       date,
       type: item.type === 'withdrawal' ? 'withdrawal' : 'deposit',
       amount,
@@ -281,6 +295,119 @@ export function parseSavingsTransactionsFromStorage(
         typeof item.note === 'string' && item.note.trim()
           ? item.note.trim()
           : 'Transaksi tabungan',
+    });
+  }
+
+  if (parsed.length > 0 && valid.length === 0) return fallback;
+  return valid;
+}
+
+const VALID_STUDENT_STATUSES: StudentStatus[] = ['good', 'note', 'absent'];
+const VALID_ABSENT_REASONS: AbsentReason[] = ['sakit', 'izin', 'tanpa_keterangan'];
+const AVATAR_TONES = [
+  'bg-sky-100 text-sky-800',
+  'bg-orange-100 text-orange-800',
+  'bg-emerald-100 text-emerald-800',
+  'bg-violet-100 text-violet-800',
+  'bg-amber-100 text-amber-900',
+  'bg-rose-100 text-rose-800',
+];
+
+export function computeInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SW';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+export function parseStudentsFromStorage(
+  key: string,
+  fallback: StudentRecord[]
+): StudentRecord[] {
+  const parsed = safeReadStorageJson(key);
+  if (!Array.isArray(parsed)) return fallback;
+
+  const valid: StudentRecord[] = [];
+  for (let i = 0; i < parsed.length; i += 1) {
+    const item = parsed[i];
+    if (!isPlainObject(item)) continue;
+
+    const fullName =
+      typeof item.fullName === 'string' && item.fullName.trim()
+        ? item.fullName.trim()
+        : typeof item.name === 'string' && item.name.trim()
+          ? item.name.trim()
+          : '';
+    if (!fullName) continue;
+
+    const rawNickname =
+      typeof item.nickname === 'string' && item.nickname.trim()
+        ? item.nickname.trim()
+        : typeof item.name === 'string' && item.name.trim()
+          ? item.name.trim()
+          : fullName.split(/\s+/)[0];
+
+    const gender: 'L' | 'P' = item.gender === 'P' ? 'P' : 'L';
+    const defaultAvatar = gender === 'L' ? DEFAULT_AVATAR_MALE : DEFAULT_AVATAR_FEMALE;
+
+    const avatar =
+      typeof item.avatar === 'string' && item.avatar.trim()
+        ? item.avatar.trim()
+        : defaultAvatar;
+
+    const status = VALID_STUDENT_STATUSES.includes(item.status as StudentStatus)
+      ? (item.status as StudentStatus)
+      : 'good';
+
+    const absentReason = VALID_ABSENT_REASONS.includes(item.absentReason as AbsentReason)
+      ? (item.absentReason as AbsentReason)
+      : undefined;
+
+    const tags = Array.isArray(item.tags)
+      ? item.tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+      : [];
+
+    valid.push({
+      id:
+        typeof item.id === 'string' && item.id.trim()
+          ? item.id.trim()
+          : `s-safe-${i + 1}`,
+      name: rawNickname,
+      nickname: rawNickname,
+      fullName,
+      gender,
+      avatar,
+      photoUrl: typeof item.photoUrl === 'string' && item.photoUrl.trim() ? item.photoUrl.trim() : undefined,
+      initials:
+        typeof item.initials === 'string' && item.initials.trim()
+          ? item.initials.trim().slice(0, 2).toUpperCase()
+          : computeInitials(fullName),
+      avatarTone:
+        typeof item.avatarTone === 'string' && item.avatarTone.trim()
+          ? item.avatarTone.trim()
+          : AVATAR_TONES[i % AVATAR_TONES.length],
+      parentName:
+        typeof item.parentName === 'string' && item.parentName.trim()
+          ? item.parentName.trim()
+          : 'Ayah/Bunda',
+      parentPhone:
+        typeof item.parentPhone === 'string' && item.parentPhone.trim()
+          ? item.parentPhone.trim()
+          : undefined,
+      className:
+        typeof item.className === 'string' && item.className.trim()
+          ? item.className.trim()
+          : 'Kel. Bintang Kejora',
+      status,
+      absentReason,
+      tags,
+      customNote: typeof item.customNote === 'string' ? item.customNote : '',
+      audioUrl: typeof item.audioUrl === 'string' ? item.audioUrl : null,
+      audioDuration:
+        typeof item.audioDuration === 'number' && Number.isFinite(item.audioDuration)
+          ? item.audioDuration
+          : 0,
+      isSimulatedAudio: Boolean(item.isSimulatedAudio),
     });
   }
 

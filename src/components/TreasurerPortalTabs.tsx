@@ -12,7 +12,6 @@ import {
   Copy,
   FilePlus2,
   MessageCircle,
-  PiggyBank,
   Plus,
   Printer,
   Receipt,
@@ -20,6 +19,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { CLASS_GROUP_OPTIONS } from '../data/students';
 import {
   FeePaymentRecord,
   SavingsTransaction,
@@ -27,6 +27,8 @@ import {
   TreasurerTab,
 } from '../types/journal';
 import { formatDateDDMMYYYY, formatRupiah } from '../utils/dateFormat';
+import { MoneyBagIcon } from './MoneyBagIcon';
+import { StudentAvatar } from './StudentAvatar';
 
 const INDONESIAN_MONTHS = [
   'Januari',
@@ -345,19 +347,27 @@ const QuickSavingsMutationModal: React.FC<QuickSavingsMutationModalProps> = ({
   allStudents,
   balancesByStudent,
   defaultStudentId,
-  selectedClass,
+  selectedClass: _selectedClass,
   todayDate,
   onClose,
   onSubmit,
 }) => {
   const fullStudentList = allStudents && allStudents.length > 0 ? allStudents : students;
 
-  const [selectedClassState, setSelectedClassState] = useState<string>('Kel. Bintang Kejora');
-  const [studentId, setStudentId] = useState<string>(
-    defaultStudentId || fullStudentList[0]?.id || 's1'
-  );
+  const classOptions = useMemo(() => {
+    const merged = new Set<string>(CLASS_GROUP_OPTIONS);
+    for (const s of fullStudentList) {
+      if (s.className && s.className.trim()) {
+        merged.add(s.className.trim());
+      }
+    }
+    return Array.from(merged);
+  }, [fullStudentList]);
+
+  const [selectedClassState, setSelectedClassState] = useState<string>('');
+  const [studentId, setStudentId] = useState<string>('');
   const [txType, setTxType] = useState<'deposit' | 'withdrawal'>('deposit');
-  const [amountStr, setAmountStr] = useState('20000');
+  const [amountStr, setAmountStr] = useState('');
   const [dateStr, setDateStr] = useState(todayDate);
   const [note, setNote] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -365,64 +375,55 @@ const QuickSavingsMutationModal: React.FC<QuickSavingsMutationModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    let initialClass = 'Kel. Bintang Kejora';
     if (defaultStudentId) {
       const found = fullStudentList.find((s) => s.id === defaultStudentId);
-      if (found?.className) {
-        initialClass = found.className;
+      if (found) {
+        setSelectedClassState(found.className || '');
+        setStudentId(found.id);
+      } else {
+        setSelectedClassState('');
+        setStudentId('');
       }
-    } else if (
-      selectedClass &&
-      selectedClass !== 'Semua Kelas' &&
-      selectedClass !== 'Seluruh Kelas' &&
-      ['Kel. Bintang Kejora', 'Kel. Pelangi Ceria', 'Kel. Matahari Pagi'].includes(selectedClass)
-    ) {
-      initialClass = selectedClass;
+    } else {
+      setSelectedClassState('');
+      setStudentId('');
     }
 
-    setSelectedClassState(initialClass);
-
-    const classStudents = fullStudentList.filter((s) => s.className === initialClass);
-    const initialStudent =
-      (defaultStudentId && classStudents.find((s) => s.id === defaultStudentId)) ||
-      classStudents[0] ||
-      fullStudentList[0];
-
-    setStudentId(initialStudent?.id || 's1');
     setTxType('deposit');
-    setAmountStr('20000');
+    setAmountStr('');
     setDateStr(todayDate);
     setNote('');
     setErrorMsg('');
-  }, [isOpen, defaultStudentId, selectedClass, fullStudentList, todayDate]);
+  }, [isOpen, defaultStudentId, fullStudentList, todayDate]);
 
   const filteredStudents = useMemo(() => {
-    const list = fullStudentList.filter((s) => s.className === selectedClassState);
-    return list.length > 0 ? list : fullStudentList;
+    if (!selectedClassState) return [];
+    return fullStudentList.filter((s) => s.className === selectedClassState);
   }, [fullStudentList, selectedClassState]);
 
   const handleClassChange = (newCls: string) => {
     setSelectedClassState(newCls);
-    const classStudents = fullStudentList.filter((s) => s.className === newCls);
-    if (classStudents.length > 0) {
-      setStudentId(classStudents[0].id);
-    }
+    setStudentId('');
     setErrorMsg('');
   };
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  const selectedBalance = balancesByStudent[studentId] ?? 0;
+  const selectedBalance = studentId ? (balancesByStudent[studentId] ?? 0) : 0;
   const parsedAmount = Number(amountStr.replace(/\D/g, ''));
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedClassState) {
+      setErrorMsg('Pilih kelas terlebih dahulu.');
+      return;
+    }
     if (!studentId) {
       setErrorMsg('Pilih nama siswa terlebih dahulu.');
       return;
     }
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setErrorMsg('Masukkan nominal transaksi yang valid.');
+    if (!amountStr.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setErrorMsg('Masukkan nominal transaksi yang valid (lebih dari Rp 0).');
       return;
     }
     if (txType === 'withdrawal' && parsedAmount > selectedBalance) {
@@ -460,12 +461,12 @@ const QuickSavingsMutationModal: React.FC<QuickSavingsMutationModalProps> = ({
       <form
         onSubmit={handleFormSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-3xl border border-white/80 bg-white/95 p-5 shadow-2xl backdrop-blur-xl space-y-4 animate-sheet-up dark:border-slate-700/80 dark:bg-slate-900/95"
+        className="w-full max-w-md rounded-3xl border border-white/80 bg-white/95 p-5 shadow-2xl backdrop-blur-xl space-y-4 animate-sheet-up dark:border-slate-700/80 dark:bg-slate-900/95 not-italic"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 dark:bg-teal-950/70 dark:text-teal-300">
-              <PiggyBank className="h-5 w-5" aria-hidden="true" />
+              <MoneyBagIcon className="h-5 w-5" />
             </span>
             <div>
               <h3
@@ -536,14 +537,15 @@ const QuickSavingsMutationModal: React.FC<QuickSavingsMutationModalProps> = ({
               id="savings-class-select"
               value={selectedClassState}
               onChange={(e) => handleClassChange(e.target.value)}
-              className="min-h-[44px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className={`min-h-[44px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 ${
+                selectedClassState === ''
+                  ? 'text-slate-400 dark:text-slate-500'
+                  : 'text-slate-800 dark:text-slate-100'
+              }`}
             >
-              {[
-                'Kel. Bintang Kejora',
-                'Kel. Pelangi Ceria',
-                'Kel. Matahari Pagi',
-              ].map((cls) => (
-                <option key={cls} value={cls}>
+              <option value="">Pilih Kelas</option>
+              {classOptions.map((cls) => (
+                <option key={cls} value={cls} className="text-slate-800 dark:text-slate-100">
                   {cls}
                 </option>
               ))}
@@ -564,22 +566,30 @@ const QuickSavingsMutationModal: React.FC<QuickSavingsMutationModalProps> = ({
             >
               Nama Siswa
             </label>
-            <span className="text-[11px] font-semibold tabular-nums text-teal-700 dark:text-teal-300">
-              Saldo: {formatRupiah(selectedBalance)}
-            </span>
+            {studentId !== '' && (
+              <span className="text-[11px] font-semibold tabular-nums text-teal-700 dark:text-teal-300">
+                Saldo: {formatRupiah(selectedBalance)}
+              </span>
+            )}
           </div>
           <div className="relative">
             <select
               id="savings-student-select"
               value={studentId}
+              disabled={!selectedClassState}
               onChange={(e) => {
                 setStudentId(e.target.value);
                 setErrorMsg('');
               }}
-              className="min-h-[44px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className={`min-h-[44px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:opacity-60 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:disabled:bg-slate-900/60 dark:disabled:text-slate-500 ${
+                studentId === ''
+                  ? 'text-slate-400 dark:text-slate-500'
+                  : 'text-slate-800 dark:text-slate-100'
+              }`}
             >
+              <option value="">Pilih Siswa</option>
               {filteredStudents.map((s) => (
-                <option key={s.id} value={s.id}>
+                <option key={s.id} value={s.id} className="text-slate-800 dark:text-slate-100">
                   {s.fullName} ({s.name})
                 </option>
               ))}
@@ -608,27 +618,30 @@ const QuickSavingsMutationModal: React.FC<QuickSavingsMutationModalProps> = ({
               setAmountStr(e.target.value.replace(/\D/g, ''));
               setErrorMsg('');
             }}
-            placeholder="Contoh: 20000"
-            className="min-h-[44px] w-full rounded-2xl border border-slate-200 bg-white px-3.5 text-sm font-bold tabular-nums text-slate-900 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            placeholder="Masukkan Nominal"
+            className="min-h-[44px] w-full rounded-2xl border border-slate-200 bg-white px-3.5 text-sm font-bold tabular-nums text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
           />
           <div className="mt-2 grid grid-cols-3 gap-2">
-            {[10000, 20000, 50000].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => {
-                  setAmountStr(String(preset));
-                  setErrorMsg('');
-                }}
-                className={`min-h-[36px] rounded-xl border text-xs font-semibold tabular-nums transition-colors ${
-                  parsedAmount === preset
-                    ? 'border-teal-400 bg-teal-50 text-teal-800 dark:border-teal-600 dark:bg-teal-950/70 dark:text-teal-200'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                }`}
-              >
-                {formatRupiah(preset)}
-              </button>
-            ))}
+            {[10000, 20000, 50000].map((preset) => {
+              const isSelected = amountStr !== '' && parsedAmount === preset;
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setAmountStr(String(preset));
+                    setErrorMsg('');
+                  }}
+                  className={`min-h-[36px] rounded-xl border text-xs font-semibold tabular-nums transition-colors ${
+                    isSelected
+                      ? 'border-teal-400 bg-teal-50 text-teal-800 dark:border-teal-600 dark:bg-teal-950/70 dark:text-teal-200'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {formatRupiah(preset)}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -846,7 +859,7 @@ export const TreasurerBerandaView: React.FC<TreasurerBerandaViewProps> = ({
         const d = p.paidDate || p.dueDate;
         list.push({
           id: `m-spp-${p.id}`,
-          studentName: p.studentName || studentNameMap[p.studentId || 's2'] || 'Siswa',
+          studentName: studentNameMap[p.studentId || 's2'] || p.studentName || 'Siswa',
           subtitle: `${p.periodLabel} • ${p.paymentMethod || 'Lunas'}`,
           date: d,
           timestampMs: toTimestampMs(d),
@@ -859,7 +872,7 @@ export const TreasurerBerandaView: React.FC<TreasurerBerandaViewProps> = ({
     for (const tx of savingsTransactions) {
       list.push({
         id: `m-sav-${tx.id}`,
-        studentName: tx.studentName || studentNameMap[tx.studentId || 's2'] || 'Siswa',
+        studentName: studentNameMap[tx.studentId || 's2'] || tx.studentName || 'Siswa',
         subtitle: tx.note,
         date: tx.date,
         timestampMs: toTimestampMs(tx.date),
@@ -981,7 +994,7 @@ export const TreasurerBerandaView: React.FC<TreasurerBerandaViewProps> = ({
             <span className="text-[11px] font-bold text-sky-800 dark:text-sky-300">
               Total Saldo Tabungan
             </span>
-            <PiggyBank className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+            <MoneyBagIcon className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
           </div>
           <p className="mt-1.5 text-base sm:text-lg font-bold tabular-nums text-sky-700 dark:text-sky-300 truncate">
             {formatRupiah(stats.totalSavingsBalance)}
@@ -1124,6 +1137,7 @@ interface TreasurerSppViewProps {
   students: StudentRecord[];
   allStudents?: StudentRecord[];
   feePayments: FeePaymentRecord[];
+  allFeePayments?: FeePaymentRecord[];
   schoolName: string;
   className: string;
   selectedClass?: string;
@@ -1154,6 +1168,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
   students,
   allStudents,
   feePayments,
+  allFeePayments,
   schoolName,
   className,
   selectedClass,
@@ -1165,12 +1180,23 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
   onNotice,
 }) => {
   const fullStudentList = allStudents && allStudents.length > 0 ? allStudents : students;
+  const fullFeePayments =
+    allFeePayments && allFeePayments.length > 0 ? allFeePayments : feePayments;
+
+  const initialClassFilter =
+    selectedClass &&
+    selectedClass !== 'Semua Kelas' &&
+    selectedClass !== 'Seluruh Kelas'
+      ? selectedClass
+      : 'Semua Kelas';
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'paid'>(
     initialStatusFilter
   );
   const [selectedPeriod, setSelectedPeriod] = useState<string>('Desember 2026');
+  const [classFilter, setClassFilter] = useState<string>(initialClassFilter);
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   // Mode Tagihan: 'massal' | 'perorangan'
   const [billMode, setBillMode] = useState<'massal' | 'perorangan'>('massal');
@@ -1188,17 +1214,15 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
   const [bulkDueDate, setBulkDueDate] = useState('10/01/2027');
 
   // State Mode Perorangan
-  const [individualClass, setIndividualClass] = useState<string>(() => {
-    if (selectedClass && selectedClass !== 'Seluruh Kelas' && selectedClass !== 'Semua Kelas') return selectedClass;
-    return 'Kel. Bintang Kejora';
-  });
-  const [individualStudentId, setIndividualStudentId] = useState<string>('s1');
+  const [individualClass, setIndividualClass] = useState<string>('');
+  const [individualStudentId, setIndividualStudentId] = useState<string>('');
   const [individualTitle, setIndividualTitle] = useState('SPP Susulan');
-  const [individualMonthIdx, setIndividualMonthIdx] = useState(0); // Januari
-  const [individualYear, setIndividualYear] = useState(2027);
+  const [individualMonthIdx, setIndividualMonthIdx] = useState<string>('');
+  const [individualYear, setIndividualYear] = useState<string>('');
   const [individualAmountStr, setIndividualAmountStr] = useState('350000');
   const [individualDueDate, setIndividualDueDate] = useState('10/01/2027');
   const [individualNote, setIndividualNote] = useState('');
+  const [individualFormError, setIndividualFormError] = useState('');
 
   const [confirmBill, setConfirmBill] = useState<FeePaymentRecord | null>(null);
   const [confirmMethod, setConfirmMethod] = useState('Transfer Bank BSI');
@@ -1207,7 +1231,23 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
 
   useEffect(() => {
     setStatusFilter(initialStatusFilter);
+    setCurrentPage(1);
   }, [initialStatusFilter]);
+
+  useEffect(() => {
+    if (selectedClass) {
+      if (selectedClass === 'Semua Kelas' || selectedClass === 'Seluruh Kelas') {
+        setClassFilter('Semua Kelas');
+      } else {
+        setClassFilter(selectedClass);
+      }
+    }
+    setCurrentPage(1);
+  }, [selectedClass]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [classFilter, statusFilter, selectedPeriod, searchQuery]);
 
   const targetStudentsForBulk = useMemo(() => {
     if (bulkTargetClass === 'Semua Kelas') return fullStudentList;
@@ -1215,18 +1255,9 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
   }, [fullStudentList, bulkTargetClass]);
 
   const individualStudentsList = useMemo(() => {
-    const list = fullStudentList.filter((s) => s.className === individualClass);
-    return list.length > 0 ? list : fullStudentList;
+    if (!individualClass) return [];
+    return fullStudentList.filter((s) => s.className === individualClass);
   }, [fullStudentList, individualClass]);
-
-  // Pastikan individualStudentId selalu ada di kelas yang dipilih
-  useEffect(() => {
-    if (!individualStudentsList.some((s) => s.id === individualStudentId)) {
-      if (individualStudentsList[0]) {
-        setIndividualStudentId(individualStudentsList[0].id);
-      }
-    }
-  }, [individualStudentsList, individualStudentId]);
 
   const studentMap = useMemo(() => {
     const map: Record<string, StudentRecord> = {};
@@ -1234,9 +1265,19 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
     return map;
   }, [fullStudentList]);
 
+  const classOptions = useMemo(() => {
+    const merged = new Set<string>(CLASS_GROUP_OPTIONS);
+    for (const s of fullStudentList) {
+      if (s.className && s.className.trim()) {
+        merged.add(s.className.trim());
+      }
+    }
+    return Array.from(merged);
+  }, [fullStudentList]);
+
   const availablePeriods = useMemo(() => {
     const set = new Set<string>();
-    for (const p of feePayments) set.add(p.periodLabel);
+    for (const p of fullFeePayments) set.add(p.periodLabel);
     if (!set.has('Desember 2026')) set.add('Desember 2026');
     return Array.from(set).sort((a, b) => {
       const pa = parsePeriodLabel(a);
@@ -1245,7 +1286,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
       if (pb.year !== pa.year) return pb.year - pa.year;
       return pb.month - pa.month;
     });
-  }, [feePayments]);
+  }, [fullFeePayments]);
 
   useEffect(() => {
     if (!availablePeriods.includes(selectedPeriod) && availablePeriods.length > 0) {
@@ -1255,12 +1296,14 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
 
   const filteredBills = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return feePayments
+    return fullFeePayments
       .filter((p) => {
         if (p.periodLabel !== selectedPeriod) return false;
+        const st = studentMap[p.studentId || 's2'];
+        const billClass = p.className || st?.className || 'Kel. Bintang Kejora';
+        if (classFilter !== 'Semua Kelas' && billClass !== classFilter) return false;
         if (statusFilter !== 'all' && p.status !== statusFilter) return false;
         if (!q) return true;
-        const st = studentMap[p.studentId || 's2'];
         const name = (p.studentName || st?.fullName || '').toLowerCase();
         const shortName = (st?.name || '').toLowerCase();
         return name.includes(q) || shortName.includes(q);
@@ -1271,7 +1314,17 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
         const nameB = b.studentName || studentMap[b.studentId || 's2']?.fullName || '';
         return nameA.localeCompare(nameB, 'id');
       });
-  }, [feePayments, selectedPeriod, statusFilter, searchQuery, studentMap]);
+  }, [fullFeePayments, selectedPeriod, classFilter, statusFilter, searchQuery, studentMap]);
+
+  const ITEMS_PER_PAGE = 5;
+  const totalFiltered = filteredBills.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / ITEMS_PER_PAGE));
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, totalFiltered);
+  const paginatedBills = useMemo(() => {
+    return filteredBills.slice(startIndex, endIndex);
+  }, [filteredBills, startIndex, endIndex]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1292,32 +1345,59 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
       setStatusFilter('all');
       setIsBulkModalOpen(false);
     } else {
-      const amount = Number(individualAmountStr.replace(/\D/g, ''));
+      if (!individualClass) {
+        const msg = 'Pilih kelompok kelas terlebih dahulu.';
+        setIndividualFormError(msg);
+        onNotice(msg);
+        return;
+      }
       if (!individualStudentId) {
-        onNotice('Pilih siswa penerima tagihan.');
+        const msg = 'Pilih nama siswa penerima tagihan terlebih dahulu.';
+        setIndividualFormError(msg);
+        onNotice(msg);
         return;
       }
       if (!individualTitle.trim()) {
-        onNotice('Masukkan nama tagihan.');
+        const msg = 'Masukkan nama tagihan terlebih dahulu.';
+        setIndividualFormError(msg);
+        onNotice(msg);
         return;
       }
+      if (individualMonthIdx === '') {
+        const msg = 'Pilih bulan periode tagihan terlebih dahulu.';
+        setIndividualFormError(msg);
+        onNotice(msg);
+        return;
+      }
+      if (individualYear === '') {
+        const msg = 'Pilih tahun periode tagihan terlebih dahulu.';
+        setIndividualFormError(msg);
+        onNotice(msg);
+        return;
+      }
+      const amount = Number(individualAmountStr.replace(/\D/g, ''));
       if (!Number.isFinite(amount) || amount <= 0) {
-        onNotice('Masukkan nominal tagihan yang valid.');
+        const msg = 'Masukkan nominal tagihan yang valid.';
+        setIndividualFormError(msg);
+        onNotice(msg);
         return;
       }
 
-      const periodLabel = `${INDONESIAN_MONTHS[individualMonthIdx]} ${individualYear}`;
+      const monthNum = Number(individualMonthIdx);
+      const yearNum = Number(individualYear);
+      const periodLabel = `${INDONESIAN_MONTHS[monthNum]} ${yearNum}`;
       if (onCreateIndividualBill) {
         onCreateIndividualBill({
           studentId: individualStudentId,
           title: individualTitle.trim(),
           periodLabel,
-          year: individualYear,
+          year: yearNum,
           amount,
-          dueDate: individualDueDate.trim() || `10/${String(individualMonthIdx + 1).padStart(2, '0')}/${individualYear}`,
+          dueDate: individualDueDate.trim() || `10/${String(monthNum + 1).padStart(2, '0')}/${yearNum}`,
           note: individualNote.trim() || undefined,
         });
       }
+      setIndividualFormError('');
       setSelectedPeriod(periodLabel);
       setStatusFilter('all');
       setIsBulkModalOpen(false);
@@ -1334,18 +1414,18 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
 
   return (
     <div className="space-y-4 pb-24 not-italic">
-      {/* Header Kontrol SPP + Tombol Buat Tagihan */}
+      {/* Header Kontrol Administrasi + Tombol Buat Tagihan */}
       <section
         data-tour="bendahara-spp-controls"
-        aria-label="Filter & Tagihan SPP"
+        aria-label="Filter & Tagihan Administrasi"
         className="rounded-3xl border border-white/80 bg-white/85 p-4 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] space-y-3 dark:border-slate-700/75 dark:bg-slate-900/85 dark:shadow-none"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Kelola SPP &amp; Kuitansi
+              Kelola Administrasi &amp; Kuitansi
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Verifikasi pembayaran atau buat tagihan massal &amp; perorangan
             </p>
           </div>
@@ -1357,53 +1437,58 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                   ? selectedClass
                   : 'Semua Kelas';
               setBulkTargetClass(defaultCls);
-              const defaultIndCls =
-                selectedClass && selectedClass !== 'Seluruh Kelas' && selectedClass !== 'Semua Kelas'
-                  ? selectedClass
-                  : 'Kel. Bintang Kejora';
-              setIndividualClass(defaultIndCls);
-              const firstStudent = fullStudentList.find((s) => s.className === defaultIndCls);
-              if (firstStudent) setIndividualStudentId(firstStudent.id);
+              setIndividualClass('');
+              setIndividualStudentId('');
+              setIndividualMonthIdx('');
+              setIndividualYear('');
+              setIndividualFormError('');
               setIsBulkModalOpen(true);
             }}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+            className="flex w-full min-h-[42px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
           >
             <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>+ Buat Tagihan</span>
           </button>
         </div>
 
-        {/* Filter Status & Dropdown Periode */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100/90 p-1 dark:bg-slate-800">
-            {(
-              [
-                { id: 'all', label: 'Semua' },
-                { id: 'pending', label: 'Belum Lunas' },
-                { id: 'paid', label: 'Lunas' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setStatusFilter(opt.id)}
-                className={`min-h-[36px] rounded-xl px-2 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
-                  statusFilter === opt.id
-                    ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+        {/* Filter Status */}
+        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100/90 p-1 dark:bg-slate-800">
+          {(
+            [
+              { id: 'all', label: 'Semua' },
+              { id: 'pending', label: 'Belum Lunas' },
+              { id: 'paid', label: 'Lunas' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => {
+                setStatusFilter(opt.id);
+                setCurrentPage(1);
+              }}
+              className={`min-h-[36px] rounded-xl px-2 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
+                statusFilter === opt.id
+                  ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
 
+        {/* Dropdown Bulan & Kelas (2 Kolom Sejajar) */}
+        <div className="grid grid-cols-2 gap-2">
           <div className="relative">
             <select
-              aria-label="Pilih Periode Tagihan SPP"
+              aria-label="Pilih Periode Tagihan"
               value={selectedPeriod}
-              onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="min-h-[44px] w-full appearance-none rounded-2xl border border-slate-200/90 bg-white px-3.5 pr-9 text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              onChange={(e) => {
+                setSelectedPeriod(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200/90 bg-white px-3 pr-8 text-xs sm:text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               {availablePeriods.map((period) => (
                 <option key={period} value={period}>
@@ -1412,7 +1497,30 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div className="relative">
+            <select
+              aria-label="Filter Kelas Administrasi"
+              value={classFilter}
+              onChange={(e) => {
+                setClassFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200/90 bg-white px-3 pr-8 text-xs sm:text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              <option value="Semua Kelas">Semua Kelas</option>
+              {classOptions.map((cls) => (
+                <option key={cls} value={cls}>
+                  {cls}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
             />
           </div>
@@ -1427,7 +1535,10 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Cari nama siswa..."
             aria-label="Cari nama siswa"
             className="min-h-[42px] w-full rounded-2xl border border-slate-200/90 bg-white pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
@@ -1451,93 +1562,150 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
             </p>
           </div>
         ) : (
-          filteredBills.map((bill) => {
-            const isPaid = bill.status === 'paid';
-            const student = studentMap[bill.studentId || 's2'];
-            const studentDisplay = bill.studentName || student?.fullName || 'Siswa';
-            return (
-              <div
-                key={bill.id}
-                className="rounded-2xl border border-white/80 bg-white/90 p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.03)] space-y-2.5 dark:border-slate-700/75 dark:bg-slate-900/85 dark:shadow-none"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                          isPaid
-                            ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/70 dark:text-emerald-300'
-                            : 'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/70 dark:text-amber-300'
-                        }`}
-                      >
-                        {isPaid && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
-                        <span>{isPaid ? 'Lunas' : 'Belum Lunas'}</span>
-                      </span>
-                      <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-300">
-                        {bill.periodLabel}
-                      </span>
-                      {(bill.className || student?.className) && (
-                        <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:border-sky-800/70 dark:bg-sky-950/70 dark:text-sky-300">
-                          {bill.className || student?.className}
-                        </span>
-                      )}
+          <>
+            {paginatedBills.map((bill) => {
+              const isPaid = bill.status === 'paid';
+              const student = studentMap[bill.studentId || 's2'];
+              const studentDisplay = student?.fullName || bill.studentName || 'Siswa';
+              const classLabel = student?.className || bill.className;
+              const avatarStudent = student || {
+                fullName: studentDisplay,
+                gender: 'L' as const,
+              };
+
+              return (
+                <div
+                  key={bill.id}
+                  className="rounded-2xl border border-white/80 bg-white/90 p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.03)] dark:border-slate-700/75 dark:bg-slate-900/85 dark:shadow-none not-italic"
+                >
+                  {/* Baris 1 — Identitas & Status */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <StudentAvatar
+                        student={avatarStudent}
+                        sizeClass="w-10 h-10"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                          {studentDisplay}
+                        </h3>
+                        {classLabel && (
+                          <span className="mt-0.5 inline-block rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-600 dark:bg-sky-900/30 dark:text-sky-300">
+                            {classLabel}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <h3 className="mt-1 truncate text-sm font-bold text-slate-900 dark:text-slate-100">
-                      {studentDisplay}
-                    </h3>
-                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {bill.title}
-                    </p>
+
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap ${
+                        isPaid
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/70'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800/70'
+                      }`}
+                    >
+                      {isPaid && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+                      <span>{isPaid ? 'Lunas' : 'Belum Lunas'}</span>
+                    </span>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <p className="text-sm sm:text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  {/* Baris 2 — Rincian Tagihan & Nominal */}
+                  <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 px-3 py-2 dark:bg-slate-700/40">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium text-slate-700 dark:text-slate-200">
+                        {bill.title}
+                      </p>
+                      <p className="mt-0.5 text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+                        {bill.periodLabel} • {isPaid ? `Bayar ${bill.paidDate}` : `Tempo ${bill.dueDate}`}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-right text-sm font-bold tabular-nums text-slate-900 dark:text-white whitespace-nowrap">
                       {formatRupiah(bill.amount)}
                     </p>
-                    <p className="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                      {isPaid ? `Bayar ${bill.paidDate}` : `Tempo ${bill.dueDate}`}
-                    </p>
+                  </div>
+
+                  {/* Baris 3 — Tombol Aksi */}
+                  <div className="mt-3 flex items-center gap-2">
+                    {isPaid ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedReceipt(bill)}
+                        className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/90 px-3.5 text-xs sm:text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-100 dark:border-teal-800/70 dark:bg-teal-950/70 dark:text-teal-300 dark:hover:bg-teal-900/60 whitespace-nowrap"
+                      >
+                        <Receipt className="h-4 w-4" aria-hidden="true" />
+                        <span>Lihat Kuitansi</span>
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setWhatsappTarget(bill)}
+                          aria-label={`Kirim pengingat WhatsApp ke wali ${studentDisplay}`}
+                          title="Kirim pengingat WhatsApp"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                        >
+                          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmMethod('Transfer Bank BSI');
+                            setConfirmBill(bill);
+                          }}
+                          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+                        >
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          <span>Tandai Lunas</span>
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
+              );
+            })}
 
-                <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-                  {isPaid ? (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedReceipt(bill)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/90 px-3.5 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-colors dark:border-teal-800/70 dark:bg-teal-950/70 dark:text-teal-300"
-                    >
-                      <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Kuitansi</span>
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setWhatsappTarget(bill)}
-                        aria-label={`Kirim pengingat WhatsApp ke wali ${studentDisplay}`}
-                        title="Kirim pengingat WhatsApp"
-                        className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
-                      >
-                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setConfirmMethod('Transfer Bank BSI');
-                          setConfirmBill(bill);
-                        }}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Tandai Lunas</span>
-                      </button>
-                    </>
-                  )}
-                </div>
+            {/* Bar Paginasi 2 Baris Rapi */}
+            <nav
+              aria-label="Navigasi Halaman Tagihan SPP"
+              className="flex flex-col gap-2.5 pt-3 mt-2 border-t border-slate-100 dark:border-slate-700/50 not-italic"
+            >
+              {/* Baris 1: Info Halaman Rata Tengah */}
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center whitespace-nowrap">
+                Menampilkan {startIndex + 1}&ndash;{endIndex} dari {totalFiltered} tagihan &bull; Hal. {safeCurrentPage}/{totalPages}
               </div>
-            );
-          })
+
+              {/* Baris 2: Tombol Navigasi 2 Kolom Sejajar */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safeCurrentPage <= 1}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border shadow-none transition-all ${
+                    safeCurrentPage <= 1
+                      ? 'border-slate-200/60 bg-slate-50/70 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Sebelumnya</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safeCurrentPage >= totalPages}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border shadow-none transition-all ${
+                    safeCurrentPage >= totalPages
+                      ? 'border-slate-200/60 bg-slate-50/70 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  <span>Berikutnya</span>
+                  <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+            </nav>
+          </>
         )}
       </section>
 
@@ -1591,7 +1759,10 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                 <div className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100/90 p-1 mt-3 dark:bg-slate-800">
                   <button
                     type="button"
-                    onClick={() => setBillMode('massal')}
+                    onClick={() => {
+                      setBillMode('massal');
+                      setIndividualFormError('');
+                    }}
                     className={`min-h-[38px] rounded-xl px-2 py-1.5 text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${
                       billMode === 'massal'
                         ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
@@ -1602,7 +1773,10 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setBillMode('perorangan')}
+                    onClick={() => {
+                      setBillMode('perorangan');
+                      setIndividualFormError('');
+                    }}
                     className={`min-h-[38px] rounded-xl px-2 py-1.5 text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${
                       billMode === 'perorangan'
                         ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
@@ -1633,12 +1807,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                           onChange={(e) => setBulkTargetClass(e.target.value)}
                           className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                         >
-                          {[
-                            'Semua Kelas',
-                            'Kel. Bintang Kejora',
-                            'Kel. Pelangi Ceria',
-                            'Kel. Matahari Pagi',
-                          ].map((cOpt) => (
+                          {['Semua Kelas', ...classOptions].map((cOpt) => (
                             <option key={cOpt} value={cOpt}>
                               {cOpt}
                             </option>
@@ -1776,18 +1945,18 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                             id="indiv-class-select"
                             value={individualClass}
                             onChange={(e) => {
-                              const newCls = e.target.value;
-                              setIndividualClass(newCls);
-                              const firstStudent = fullStudentList.find((s) => s.className === newCls);
-                              if (firstStudent) setIndividualStudentId(firstStudent.id);
+                              setIndividualClass(e.target.value);
+                              setIndividualStudentId('');
+                              setIndividualFormError('');
                             }}
-                            className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                            className={`min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 ${
+                              individualClass === ''
+                                ? 'text-slate-400 dark:text-slate-500'
+                                : 'text-slate-800 dark:text-slate-100'
+                            }`}
                           >
-                            {[
-                              'Kel. Bintang Kejora',
-                              'Kel. Pelangi Ceria',
-                              'Kel. Matahari Pagi',
-                            ].map((cls) => (
+                            <option value="">Pilih Kelompok Kelas</option>
+                            {classOptions.map((cls) => (
                               <option key={cls} value={cls}>
                                 {cls}
                               </option>
@@ -1811,9 +1980,18 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                           <select
                             id="indiv-student-select"
                             value={individualStudentId}
-                            onChange={(e) => setIndividualStudentId(e.target.value)}
-                            className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                            disabled={!individualClass}
+                            onChange={(e) => {
+                              setIndividualStudentId(e.target.value);
+                              setIndividualFormError('');
+                            }}
+                            className={`min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:opacity-60 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:disabled:bg-slate-900/60 dark:disabled:text-slate-500 ${
+                              individualStudentId === ''
+                                ? 'text-slate-400 dark:text-slate-500'
+                                : 'text-slate-800 dark:text-slate-100'
+                            }`}
                           >
+                            <option value="">Pilih Nama Siswa</option>
                             {individualStudentsList.map((st) => (
                               <option key={st.id} value={st.id}>
                                 {st.fullName} ({st.name})
@@ -1841,7 +2019,10 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                         type="text"
                         required
                         value={individualTitle}
-                        onChange={(e) => setIndividualTitle(e.target.value)}
+                        onChange={(e) => {
+                          setIndividualTitle(e.target.value);
+                          setIndividualFormError('');
+                        }}
                         placeholder="Misal: Seragam Olahraga / SPP Susulan"
                         className="min-h-[42px] w-full rounded-2xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                       />
@@ -1860,11 +2041,19 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                           <select
                             id="indiv-month"
                             value={individualMonthIdx}
-                            onChange={(e) => setIndividualMonthIdx(Number(e.target.value))}
-                            className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3 pr-8 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                            onChange={(e) => {
+                              setIndividualMonthIdx(e.target.value);
+                              setIndividualFormError('');
+                            }}
+                            className={`min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3 pr-8 text-sm font-semibold focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 ${
+                              individualMonthIdx === ''
+                                ? 'text-slate-400 dark:text-slate-500'
+                                : 'text-slate-800 dark:text-slate-100'
+                            }`}
                           >
+                            <option value="">Pilih Bulan</option>
                             {INDONESIAN_MONTHS.map((m, idx) => (
-                              <option key={m} value={idx}>
+                              <option key={m} value={String(idx)}>
                                 {m}
                               </option>
                             ))}
@@ -1886,11 +2075,19 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                           <select
                             id="indiv-year"
                             value={individualYear}
-                            onChange={(e) => setIndividualYear(Number(e.target.value))}
-                            className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3 pr-8 text-sm font-semibold tabular-nums text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                            onChange={(e) => {
+                              setIndividualYear(e.target.value);
+                              setIndividualFormError('');
+                            }}
+                            className={`min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3 pr-8 text-sm font-semibold tabular-nums focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 ${
+                              individualYear === ''
+                                ? 'text-slate-400 dark:text-slate-500'
+                                : 'text-slate-800 dark:text-slate-100'
+                            }`}
                           >
+                            <option value="">Pilih Tahun</option>
                             {[2026, 2027, 2028].map((yr) => (
-                              <option key={yr} value={yr}>
+                              <option key={yr} value={String(yr)}>
                                 {yr}
                               </option>
                             ))}
@@ -1963,7 +2160,15 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
               </div>
 
               {/* Action Buttons: Batal & Terbitkan */}
-              <div className="p-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="p-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                {billMode === 'perorangan' && individualFormError && (
+                  <p
+                    role="alert"
+                    className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/60 dark:text-rose-300"
+                  >
+                    {individualFormError}
+                  </p>
+                )}
                 <div className="grid grid-cols-[1fr_1.4fr] gap-2.5">
                   <button
                     type="button"
@@ -2330,6 +2535,16 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
 
   const fullStudentList = allStudents && allStudents.length > 0 ? allStudents : students;
 
+  const classOptions = useMemo(() => {
+    const merged = new Set<string>(CLASS_GROUP_OPTIONS);
+    for (const s of fullStudentList) {
+      if (s.className && s.className.trim()) {
+        merged.add(s.className.trim());
+      }
+    }
+    return Array.from(merged);
+  }, [fullStudentList]);
+
   const filteredStudents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return fullStudentList
@@ -2466,9 +2681,11 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
               className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200/90 bg-white px-3.5 pr-9 text-xs sm:text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="Semua Kelas">Semua Kelas ({fullStudentList.length} Siswa)</option>
-              <option value="Kel. Bintang Kejora">Kel. Bintang Kejora</option>
-              <option value="Kel. Pelangi Ceria">Kel. Pelangi Ceria</option>
-              <option value="Kel. Matahari Pagi">Kel. Matahari Pagi</option>
+              {classOptions.map((cls) => (
+                <option key={cls} value={cls}>
+                  {cls}
+                </option>
+              ))}
             </select>
             <ChevronDown
               className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -2480,7 +2697,7 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
         {totalFiltered === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/80 p-6 text-center space-y-2.5">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400">
-              <PiggyBank className="h-6 w-6" aria-hidden="true" />
+              <MoneyBagIcon className="h-6 w-6" />
             </div>
             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
               Tidak Ada Siswa yang Ditemukan
@@ -2513,11 +2730,7 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
                     className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white/95 px-3.5 py-2.5 text-left transition-all hover:border-teal-200 hover:bg-teal-50/25 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/60 dark:hover:border-teal-700/60"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${student.avatarTone}`}
-                      >
-                        {student.initials}
-                      </span>
+                      <StudentAvatar student={student} sizeClass="h-9 w-9" />
                       <div className="min-w-0">
                         <p className="truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
                           {student.fullName}
@@ -2542,7 +2755,7 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
             {/* Bar Paginasi 2 Baris Rapi */}
             <nav
               aria-label="Navigasi Halaman Saldo Siswa"
-              className="flex flex-col gap-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 shadow-sm not-italic mt-3"
+              className="flex flex-col gap-2 pt-3 mt-1 border-t border-slate-100 dark:border-slate-700/50 not-italic"
             >
               {/* Baris 1: Info Halaman Rata Tengah */}
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center whitespace-nowrap">
@@ -2555,9 +2768,9 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safeCurrentPage <= 1}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border shadow-none transition-all ${
                     safeCurrentPage <= 1
-                      ? 'border-slate-200/60 bg-slate-50 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
+                      ? 'border-slate-200/60 bg-slate-50/70 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -2569,9 +2782,9 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safeCurrentPage >= totalPages}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border shadow-none transition-all ${
                     safeCurrentPage >= totalPages
-                      ? 'border-slate-200/60 bg-slate-50 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
+                      ? 'border-slate-200/60 bg-slate-50/70 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -2612,17 +2825,20 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
               className="w-full max-w-md max-h-[86dvh] flex flex-col rounded-3xl border border-white/80 bg-white/95 shadow-2xl backdrop-blur-xl animate-sheet-up dark:border-slate-700/80 dark:bg-slate-900/95"
             >
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 p-4 dark:border-slate-800">
-                <div className="min-w-0">
-                  <h3
-                    id="student-ledger-title"
-                    className="truncate text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100"
-                  >
-                    Riwayat Mutasi &bull; {selectedStudent.fullName}
-                  </h3>
-                  <p className="text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-300">
-                    Saldo Aktif:{' '}
-                    {formatRupiah(studentStats.byStudent[selectedStudent.id]?.balance ?? 0)}
-                  </p>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <StudentAvatar student={selectedStudent} sizeClass="h-9 w-9" />
+                  <div className="min-w-0">
+                    <h3
+                      id="student-ledger-title"
+                      className="truncate text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100"
+                    >
+                      Riwayat Mutasi &bull; {selectedStudent.fullName}
+                    </h3>
+                    <p className="text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-300">
+                      Saldo Aktif:{' '}
+                      {formatRupiah(studentStats.byStudent[selectedStudent.id]?.balance ?? 0)}
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -2850,7 +3066,7 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
       rows.push({
         id: `rep-spp-${p.id}`,
         date: p.paidDate || p.dueDate,
-        studentName: p.studentName || studentMap[p.studentId || 's2']?.fullName || 'Siswa',
+        studentName: studentMap[p.studentId || 's2']?.fullName || p.studentName || 'Siswa',
         category: 'SPP Masuk',
         description: `${p.title} (${p.paymentMethod || 'Lunas'})`,
         amount: p.amount,
@@ -2875,7 +3091,7 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
       rows.push({
         id: `rep-sav-${tx.id}`,
         date: tx.date,
-        studentName: tx.studentName || studentMap[tx.studentId || 's2']?.fullName || 'Siswa',
+        studentName: studentMap[tx.studentId || 's2']?.fullName || tx.studentName || 'Siswa',
         category: tx.type === 'deposit' ? 'Setoran Tabungan' : 'Penarikan Tabungan',
         description: tx.note,
         amount: tx.amount,
@@ -2918,7 +3134,7 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
         aria-label="Filter Periode Laporan"
         className="rounded-3xl border border-white/80 bg-white/85 p-4 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] space-y-3 dark:border-slate-700/75 dark:bg-slate-900/85 dark:shadow-none"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Laporan Keuangan Sekolah
@@ -2931,7 +3147,7 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
           <button
             type="button"
             onClick={() => setIsPrintPreviewOpen(true)}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+            className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
           >
             <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Cetak Laporan PDF (A4)</span>
@@ -2971,7 +3187,7 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
               }}
               className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200/90 bg-white px-3.5 pr-9 text-sm font-semibold tabular-nums text-slate-800 focus:border-teal-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
-              {[2025, 2026, 2027, 2028].map((yr) => (
+              {[2025, 2026, 2027, 2028, 2029, 2030].map((yr) => (
                 <option key={yr} value={yr}>
                   {yr}
                 </option>
@@ -2985,32 +3201,41 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
         </div>
       </section>
 
-      {/* 3 Kartu Rekap */}
-      <section aria-label="Ringkasan Angka Keuangan" className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      {/* 4 Kartu Rekap (Grid 2x2) */}
+      <section aria-label="Ringkasan Angka Keuangan" className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-sky-200/80 bg-sky-50/80 p-3.5 dark:border-sky-800/60 dark:bg-sky-950/45">
-          <p className="text-[11px] font-bold text-sky-800 dark:text-sky-300">
+          <p className="text-xs font-bold text-sky-800 dark:text-sky-300 leading-snug">
             Total SPP Masuk
           </p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-sky-700 dark:text-sky-200">
+          <p className="mt-1 text-[15px] min-[380px]:text-lg font-bold tracking-tight tabular-nums whitespace-nowrap text-sky-700 dark:text-sky-200">
             {formatRupiah(reportData.totalSppMasuk)}
           </p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-3.5 dark:border-emerald-800/60 dark:bg-emerald-950/45">
-          <p className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+          <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300 leading-snug">
             Total Setoran Tabungan
           </p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-200">
+          <p className="mt-1 text-[15px] min-[380px]:text-lg font-bold tracking-tight tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-200">
             {formatRupiah(reportData.totalSetoranTabungan)}
           </p>
         </div>
 
         <div className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-3.5 dark:border-amber-800/60 dark:bg-amber-950/45">
-          <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">
+          <p className="text-xs font-bold text-amber-800 dark:text-amber-300 leading-snug">
             Total Penarikan
           </p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-amber-700 dark:text-amber-200">
+          <p className="mt-1 text-[15px] min-[380px]:text-lg font-bold tracking-tight tabular-nums whitespace-nowrap text-amber-700 dark:text-amber-200">
             {formatRupiah(reportData.totalPenarikan)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-teal-200/80 bg-teal-50/80 p-3.5 dark:border-teal-800/60 dark:bg-teal-950/45">
+          <p className="text-xs font-bold text-teal-800 dark:text-teal-300 leading-snug">
+            Total Kas
+          </p>
+          <p className="mt-1 text-[15px] min-[380px]:text-lg font-bold tracking-tight tabular-nums whitespace-nowrap text-teal-700 dark:text-teal-200">
+            {formatRupiah(reportData.netCashFlow)}
           </p>
         </div>
       </section>
@@ -3163,23 +3388,29 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                       <div className="rounded-xl border border-slate-200 p-2.5">
                         <p className="text-slate-500">SPP Masuk</p>
-                        <p className="mt-0.5 font-bold tabular-nums text-sky-700">
+                        <p className="mt-0.5 font-bold tabular-nums text-sky-700 whitespace-nowrap">
                           {formatRupiah(reportData.totalSppMasuk)}
                         </p>
                       </div>
                       <div className="rounded-xl border border-slate-200 p-2.5">
                         <p className="text-slate-500">Setoran Tabungan</p>
-                        <p className="mt-0.5 font-bold tabular-nums text-emerald-700">
+                        <p className="mt-0.5 font-bold tabular-nums text-emerald-700 whitespace-nowrap">
                           {formatRupiah(reportData.totalSetoranTabungan)}
                         </p>
                       </div>
                       <div className="rounded-xl border border-slate-200 p-2.5">
                         <p className="text-slate-500">Penarikan</p>
-                        <p className="mt-0.5 font-bold tabular-nums text-amber-700">
+                        <p className="mt-0.5 font-bold tabular-nums text-amber-700 whitespace-nowrap">
                           {formatRupiah(reportData.totalPenarikan)}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-2.5">
+                        <p className="text-teal-700 font-semibold">Total Kas</p>
+                        <p className="mt-0.5 font-bold tabular-nums text-teal-800 whitespace-nowrap">
+                          {formatRupiah(reportData.netCashFlow)}
                         </p>
                       </div>
                     </div>
@@ -3284,23 +3515,29 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-4 gap-3 text-xs">
                   <div className="rounded-xl border border-slate-200 p-3">
                     <p className="text-slate-500">Total SPP Masuk</p>
-                    <p className="mt-1 text-base font-bold tabular-nums text-sky-700">
+                    <p className="mt-1 text-base font-bold tabular-nums text-sky-700 whitespace-nowrap">
                       {formatRupiah(reportData.totalSppMasuk)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 p-3">
                     <p className="text-slate-500">Total Setoran Tabungan</p>
-                    <p className="mt-1 text-base font-bold tabular-nums text-emerald-700">
+                    <p className="mt-1 text-base font-bold tabular-nums text-emerald-700 whitespace-nowrap">
                       {formatRupiah(reportData.totalSetoranTabungan)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 p-3">
                     <p className="text-slate-500">Total Penarikan</p>
-                    <p className="mt-1 text-base font-bold tabular-nums text-amber-700">
+                    <p className="mt-1 text-base font-bold tabular-nums text-amber-700 whitespace-nowrap">
                       {formatRupiah(reportData.totalPenarikan)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3">
+                    <p className="text-teal-700 font-semibold">Total Kas</p>
+                    <p className="mt-1 text-base font-bold tabular-nums text-teal-800 whitespace-nowrap">
+                      {formatRupiah(reportData.netCashFlow)}
                     </p>
                   </div>
                 </div>
@@ -3439,7 +3676,7 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
         const d = p.paidDate || p.dueDate;
         list.push({
           id: `m-spp-${p.id}`,
-          studentName: p.studentName || studentNameMap[p.studentId || 's2'] || 'Siswa',
+          studentName: studentNameMap[p.studentId || 's2'] || p.studentName || 'Siswa',
           title: `SPP ${p.periodLabel}`,
           subtitle: `${p.title} • ${p.paymentMethod || 'Lunas'}`,
           date: d,
@@ -3454,20 +3691,39 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
 
     for (const tx of savingsTransactions) {
       const isDep = tx.type === 'deposit';
+      const parsedDate = parseDDMMYYYY(tx.date);
+      const derivedPeriod = parsedDate
+        ? `${INDONESIAN_MONTHS[parsedDate.month]} ${parsedDate.year}`
+        : undefined;
       list.push({
         id: `m-sav-${tx.id}`,
-        studentName: tx.studentName || studentNameMap[tx.studentId || 's2'] || 'Siswa',
+        studentName: studentNameMap[tx.studentId || 's2'] || tx.studentName || 'Siswa',
         title: isDep ? 'Setoran Tabungan' : 'Penarikan Tabungan',
         subtitle: tx.note || (isDep ? 'Setoran tunai siswa' : 'Penarikan saldo tunai'),
         date: tx.date,
         timestampMs: toTimestampMs(tx.date),
         amount: tx.amount,
         kind: tx.type,
+        periodLabel: derivedPeriod,
       });
     }
 
     return list.sort((a, b) => b.timestampMs - a.timestampMs);
   }, [feePayments, savingsTransactions, studentNameMap]);
+
+  const availableMonths = useMemo(() => {
+    const set = new Set<string>(['Desember 2026', 'November 2026']);
+    for (const m of allMutations) {
+      if (m.periodLabel) set.add(m.periodLabel);
+    }
+    return Array.from(set).sort((a, b) => {
+      const pa = parsePeriodLabel(a);
+      const pb = parsePeriodLabel(b);
+      if (!pa || !pb) return a.localeCompare(b, 'id');
+      if (pb.year !== pa.year) return pb.year - pa.year;
+      return pb.month - pa.month;
+    });
+  }, [allMutations]);
 
   const filteredMutations = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -3606,8 +3862,11 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
               className="min-h-[42px] w-full rounded-2xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-teal-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <option value="all">Semua Bulan</option>
-              <option value="Desember 2026">Desember 2026</option>
-              <option value="November 2026">November 2026</option>
+              {availableMonths.map((mLabel) => (
+                <option key={mLabel} value={mLabel}>
+                  {mLabel}
+                </option>
+              ))}
             </select>
 
             <div className="relative flex items-center">
@@ -3722,7 +3981,7 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
             {/* Bar Paginasi 2 Baris Rapi */}
             <nav
               aria-label="Navigasi Halaman Riwayat"
-              className="flex flex-col gap-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 shadow-sm not-italic mt-3"
+              className="flex flex-col gap-2.5 pt-3 mt-2 border-t border-slate-100 dark:border-slate-700/50 not-italic"
             >
               {/* Baris 1: Info Halaman Rata Tengah */}
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center whitespace-nowrap">
@@ -3735,9 +3994,9 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safeCurrentPage <= 1}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border shadow-none transition-all ${
                     safeCurrentPage <= 1
-                      ? 'border-slate-200/60 bg-slate-50 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
+                      ? 'border-slate-200/60 bg-slate-50/70 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -3749,9 +4008,9 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safeCurrentPage >= totalPages}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap border shadow-none transition-all ${
                     safeCurrentPage >= totalPages
-                      ? 'border-slate-200/60 bg-slate-50 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
+                      ? 'border-slate-200/60 bg-slate-50/70 text-slate-400 opacity-50 cursor-not-allowed dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-500'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -3792,7 +4051,7 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
                     {selectedMutationDetail.kind === 'spp' ? (
                       <Wallet className="h-4.5 w-4.5" aria-hidden="true" />
                     ) : (
-                      <PiggyBank className="h-4.5 w-4.5" aria-hidden="true" />
+                      <MoneyBagIcon className="h-4.5 w-4.5" />
                     )}
                   </span>
                   <div>

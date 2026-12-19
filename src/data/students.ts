@@ -10,6 +10,15 @@ export const SCHOOL_NAME = 'TK. HARAPAN BUNDA';
 export const CLASS_NAME = 'Kelompok B1';
 export const ACADEMIC_YEAR = '2026/2027';
 
+export const CLASS_GROUP_OPTIONS: string[] = [
+  'Kel. Bintang Kejora',
+  'Kel. Pelangi Ceria',
+  'Kel. Matahari Pagi',
+];
+
+export const DEFAULT_AVATAR_MALE = '/assets/aistudio/youth_88d356b9.png';
+export const DEFAULT_AVATAR_FEMALE = '/assets/aistudio/girl_a7eec6a2.png';
+
 export const DEFAULT_SCHOOL_PROFILE: SchoolProfileConfig = {
   schoolName: SCHOOL_NAME,
   className: CLASS_NAME,
@@ -199,8 +208,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's1',
     name: 'Aisyah',
+    nickname: 'Aisyah',
     fullName: 'Aisyah Putri Ramadhani',
     gender: 'P',
+    avatar: DEFAULT_AVATAR_FEMALE,
     initials: 'AP',
     avatarTone: 'bg-sky-100 text-sky-800',
     parentName: 'Bunda Rina',
@@ -214,8 +225,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's2',
     name: 'Bima',
+    nickname: 'Bima',
     fullName: 'Bima Pratama Wijaya',
     gender: 'L',
+    avatar: DEFAULT_AVATAR_MALE,
     initials: 'BP',
     avatarTone: 'bg-orange-100 text-orange-800',
     parentName: 'Ayah Hendra',
@@ -229,8 +242,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's3',
     name: 'Citra',
+    nickname: 'Citra',
     fullName: 'Citra Lestari Kusuma',
     gender: 'P',
+    avatar: DEFAULT_AVATAR_FEMALE,
     initials: 'CL',
     avatarTone: 'bg-emerald-100 text-emerald-800',
     parentName: 'Bunda Sari',
@@ -244,8 +259,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's4',
     name: 'Dafa',
+    nickname: 'Dafa',
     fullName: 'Dafa Arkananta Mahendra',
     gender: 'L',
+    avatar: DEFAULT_AVATAR_MALE,
     initials: 'DA',
     avatarTone: 'bg-violet-100 text-violet-800',
     parentName: 'Bunda Maya',
@@ -259,8 +276,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's5',
     name: 'Elina',
+    nickname: 'Elina',
     fullName: 'Elina Maharani Safitri',
     gender: 'P',
+    avatar: DEFAULT_AVATAR_FEMALE,
     initials: 'EM',
     avatarTone: 'bg-amber-100 text-amber-900',
     parentName: 'Bunda Nisa',
@@ -274,8 +293,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's6',
     name: 'Farel',
+    nickname: 'Farel',
     fullName: 'Farel Nugroho Pratama',
     gender: 'L',
+    avatar: DEFAULT_AVATAR_MALE,
     initials: 'FN',
     avatarTone: 'bg-rose-100 text-rose-800',
     parentName: 'Ayah Budi',
@@ -289,8 +310,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's7',
     name: 'Gita',
+    nickname: 'Gita',
     fullName: 'Gita Permata Anggraini',
     gender: 'P',
+    avatar: DEFAULT_AVATAR_FEMALE,
     initials: 'GP',
     avatarTone: 'bg-sky-100 text-sky-800',
     parentName: 'Bunda Dewi',
@@ -304,8 +327,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's8',
     name: 'Hanif',
+    nickname: 'Hanif',
     fullName: 'Hanif Ramadhan Hakim',
     gender: 'L',
+    avatar: DEFAULT_AVATAR_MALE,
     initials: 'HR',
     avatarTone: 'bg-orange-100 text-orange-800',
     parentName: 'Bunda Lina',
@@ -319,8 +344,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's9',
     name: 'Indah',
+    nickname: 'Indah',
     fullName: 'Indah Kusuma Wardani',
     gender: 'P',
+    avatar: DEFAULT_AVATAR_FEMALE,
     initials: 'IK',
     avatarTone: 'bg-emerald-100 text-emerald-800',
     parentName: 'Bunda Yuni',
@@ -334,8 +361,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's10',
     name: 'Joko',
+    nickname: 'Joko',
     fullName: 'Joko Susilo Wibowo',
     gender: 'L',
+    avatar: DEFAULT_AVATAR_MALE,
     initials: 'JS',
     avatarTone: 'bg-violet-100 text-violet-800',
     parentName: 'Ayah Agus',
@@ -349,8 +378,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's11',
     name: 'Kira',
+    nickname: 'Kira',
     fullName: 'Kira Anindita Larasati',
     gender: 'P',
+    avatar: DEFAULT_AVATAR_FEMALE,
     initials: 'KA',
     avatarTone: 'bg-amber-100 text-amber-900',
     parentName: 'Bunda Tari',
@@ -364,8 +395,10 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
   {
     id: 's12',
     name: 'Lutfi',
+    nickname: 'Lutfi',
     fullName: 'Lutfi Hakim Firmansyah',
     gender: 'L',
+    avatar: DEFAULT_AVATAR_MALE,
     initials: 'LH',
     avatarTone: 'bg-rose-100 text-rose-800',
     parentName: 'Bunda Ratna',

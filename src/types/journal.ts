@@ -12,8 +12,10 @@ export interface QuickTagGroup {
 export interface StudentRecord {
   id: string;
   name: string;
+  nickname?: string;
   fullName: string;
   gender: 'L' | 'P';
+  avatar?: string;
   photoUrl?: string;
   initials: string;
   avatarTone: string;
