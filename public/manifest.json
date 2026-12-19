@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "Jurnal Ceria - PAUD & TK",
+  "short_name": "Jurnal Ceria",
+  "description": "Aplikasi Input Harian Kelas PAUD dan TK dengan metode Default Baik untuk guru dan wali murid.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0d9488",
+  "background_color": "#f0fdfa",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -5,38 +5,6 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-const pwaManifest = {
-  id: '/',
-  name: 'Jurnal Ceria — Kelas PAUD & TK',
-  short_name: 'Jurnal Ceria',
-  description: 'Aplikasi Input Harian Kelas PAUD dan TK dengan metode Default Baik untuk guru.',
-  theme_color: '#f0f9ff',
-  background_color: '#f8fafc',
-  display: 'standalone' as const,
-  start_url: '/',
-  scope: '/',
-  icons: [
-    {
-      src: '/pwa-192x192.png',
-      sizes: '192x192',
-      type: 'image/png',
-      purpose: 'any',
-    },
-    {
-      src: '/pwa-512x512.png',
-      sizes: '512x512',
-      type: 'image/png',
-      purpose: 'any',
-    },
-    {
-      src: '/pwa-maskable-512x512.png',
-      sizes: '512x512',
-      type: 'image/png',
-      purpose: 'maskable',
-    },
-  ],
-};
-
 export default defineConfig(() => {
   const isHmrDisabled = process.env.DISABLE_HMR === 'true';
 
@@ -46,8 +14,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
-        manifest: pwaManifest,
+        includeAssets: [
+          'logo-app.png',
+          'apple-touch-icon.png',
+          'icons/icon-192.png',
+          'icons/icon-512.png',
+          'icons/icon-maskable-512.png',
+        ],
+        manifest: false,
         workbox: {
           cleanupOutdatedCaches: true,
           skipWaiting: true,
@@ -101,12 +75,6 @@ export default defineConfig(() => {
             if (urlPath === '/' || urlPath === '/index.html') {
               res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
             }
-            if (urlPath === '/manifest.webmanifest') {
-              res.statusCode = 200;
-              res.setHeader('Content-Type', 'application/manifest+json');
-              res.end(JSON.stringify(pwaManifest));
-              return;
-            }
             if (urlPath === '/dev-sw.js') {
               res.statusCode = 200;
               res.setHeader('Content-Type', 'application/javascript');
@@ -117,12 +85,6 @@ export default defineConfig(() => {
             }
             next();
           });
-        },
-        transformIndexHtml(html) {
-          if (!isHmrDisabled || html.includes('rel="manifest"')) {
-            return html;
-          }
-          return html.replace('</head>', '  <link rel="manifest" href="/manifest.webmanifest">\n</head>');
         },
       },
       // Copies src/assets into dist/ so root-relative URLs like

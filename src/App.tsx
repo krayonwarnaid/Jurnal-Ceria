@@ -183,7 +183,7 @@ export default function App() {
     } catch {}
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDarkMode ? '#0f172a' : '#FAF8F3');
+      metaTheme.setAttribute('content', isDarkMode ? '#0f172a' : '#0d9488');
     }
   }, [isDarkMode]);
 
