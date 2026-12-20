@@ -2,11 +2,16 @@ import {
   AbsentReason,
   AnnouncementCategory,
   AnnouncementTargetAudience,
+  ClassFeeTariff,
   ClassTeacher,
   FeePaymentRecord,
+  ManagedClassGroup,
+  ManagedUserAccount,
+  ManagedUserRole,
   ParentAccountConfig,
   SavingsTransaction,
   SchoolAnnouncement,
+  SchoolFinanceConfig,
   SchoolProfileConfig,
   StudentRecord,
   StudentStatus,
@@ -79,6 +84,9 @@ export function parseSchoolProfileFromStorage(
     })
     .filter((t) => t.name.trim().length > 0);
 
+  const semester: 'Ganjil' | 'Genap' =
+    parsed.semester === 'Genap' ? 'Genap' : 'Ganjil';
+
   return {
     schoolName:
       typeof parsed.schoolName === 'string' && parsed.schoolName.trim()
@@ -92,6 +100,16 @@ export function parseSchoolProfileFromStorage(
       typeof parsed.academicYear === 'string' && parsed.academicYear.trim()
         ? parsed.academicYear
         : fallback.academicYear,
+    semester,
+    npsn: typeof parsed.npsn === 'string' ? parsed.npsn : fallback.npsn ?? '',
+    address:
+      typeof parsed.address === 'string'
+        ? parsed.address
+        : fallback.address ?? '',
+    principalName:
+      typeof parsed.principalName === 'string'
+        ? parsed.principalName
+        : fallback.principalName ?? '',
     teachers: validTeachers.length > 0 ? validTeachers : fallback.teachers,
     pinLockEnabled: Boolean(parsed.pinLockEnabled),
     teacherPin:
@@ -430,4 +448,168 @@ export function parseStudentsFromStorage(
   return valid.length > 0 ? valid : fallback;
 }
 
+const VALID_MANAGED_USER_ROLES: ManagedUserRole[] = [
+  'Guru',
+  'Bendahara',
+  'Kepala Sekolah',
+  'Wali Murid',
+];
 
+export function parseManagedUsersFromStorage(
+  key: string,
+  fallback: ManagedUserAccount[]
+): ManagedUserAccount[] {
+  const parsed = safeReadStorageJson(key);
+  if (!Array.isArray(parsed)) return fallback;
+
+  const valid: ManagedUserAccount[] = [];
+  for (let i = 0; i < parsed.length; i += 1) {
+    const item = parsed[i];
+    if (!isPlainObject(item)) continue;
+    const fullName =
+      typeof item.fullName === 'string' ? item.fullName.trim() : '';
+    if (!fullName) continue;
+
+    const role = VALID_MANAGED_USER_ROLES.includes(item.role as ManagedUserRole)
+      ? (item.role as ManagedUserRole)
+      : 'Guru';
+
+    const whatsappNumber =
+      typeof item.whatsappNumber === 'string'
+        ? item.whatsappNumber.trim()
+        : '';
+
+    valid.push({
+      id:
+        typeof item.id === 'string' && item.id.trim()
+          ? item.id.trim()
+          : `usr-safe-${i + 1}`,
+      fullName,
+      role,
+      whatsappNumber,
+      className:
+        typeof item.className === 'string' && item.className.trim()
+          ? item.className.trim()
+          : undefined,
+      relationNote:
+        typeof item.relationNote === 'string' && item.relationNote.trim()
+          ? item.relationNote.trim()
+          : undefined,
+      isActive: typeof item.isActive === 'boolean' ? item.isActive : true,
+      createdAt:
+        typeof item.createdAt === 'string' && item.createdAt.trim()
+          ? item.createdAt.trim()
+          : undefined,
+    });
+  }
+
+  return valid;
+}
+
+export function parseManagedClassesFromStorage(
+  key: string,
+  fallback: ManagedClassGroup[]
+): ManagedClassGroup[] {
+  const parsed = safeReadStorageJson(key);
+  if (!Array.isArray(parsed)) return fallback;
+
+  const valid: ManagedClassGroup[] = [];
+  const seenNames = new Set<string>();
+
+  for (let i = 0; i < parsed.length; i += 1) {
+    const item = parsed[i];
+    if (!isPlainObject(item)) continue;
+    const name = typeof item.name === 'string' ? item.name.trim() : '';
+    if (!name) continue;
+    const lowerName = name.toLowerCase();
+    if (seenNames.has(lowerName)) continue;
+    seenNames.add(lowerName);
+
+    valid.push({
+      id:
+        typeof item.id === 'string' && item.id.trim()
+          ? item.id.trim()
+          : `cls-safe-${i + 1}`,
+      name,
+      teacherName:
+        typeof item.teacherName === 'string' ? item.teacherName.trim() : '',
+    });
+  }
+
+  return valid.length > 0 ? valid : fallback;
+}
+
+export function parseSchoolFinanceConfigFromStorage(
+  key: string,
+  fallback: SchoolFinanceConfig
+): SchoolFinanceConfig {
+  const parsed = safeReadStorageJson(key);
+  if (!isPlainObject(parsed)) return fallback;
+
+  const rawTariffs = Array.isArray(parsed.classTariffs)
+    ? parsed.classTariffs
+    : [];
+  const validTariffs: ClassFeeTariff[] = [];
+  const seenClasses = new Set<string>();
+
+  for (const item of rawTariffs) {
+    if (!isPlainObject(item)) continue;
+    const className =
+      typeof item.className === 'string' ? item.className.trim() : '';
+    if (!className) continue;
+    const lower = className.toLowerCase();
+    if (seenClasses.has(lower)) continue;
+    seenClasses.add(lower);
+
+    const monthlyAmount =
+      typeof item.monthlyAmount === 'number' &&
+      Number.isFinite(item.monthlyAmount) &&
+      item.monthlyAmount >= 0
+        ? Math.round(item.monthlyAmount)
+        : 350000;
+
+    const rawDue =
+      typeof item.dueDay === 'number' && Number.isFinite(item.dueDay)
+        ? Math.round(item.dueDay)
+        : 10;
+    const dueDay = Math.min(28, Math.max(1, rawDue));
+
+    const defaultNote =
+      typeof item.defaultNote === 'string' && item.defaultNote.trim()
+        ? item.defaultNote.trim()
+        : 'SPP Bulanan & Kegiatan';
+
+    validTariffs.push({
+      className,
+      monthlyAmount,
+      dueDay,
+      defaultNote,
+    });
+  }
+
+  return {
+    classTariffs: validTariffs.length > 0 ? validTariffs : fallback.classTariffs,
+    bankName:
+      typeof parsed.bankName === 'string' ? parsed.bankName : fallback.bankName,
+    accountNumber:
+      typeof parsed.accountNumber === 'string'
+        ? parsed.accountNumber
+        : fallback.accountNumber,
+    accountHolder:
+      typeof parsed.accountHolder === 'string'
+        ? parsed.accountHolder
+        : fallback.accountHolder,
+    receiptPrefix:
+      typeof parsed.receiptPrefix === 'string'
+        ? parsed.receiptPrefix
+        : fallback.receiptPrefix,
+    treasurerSignerName:
+      typeof parsed.treasurerSignerName === 'string'
+        ? parsed.treasurerSignerName
+        : fallback.treasurerSignerName,
+    receiptFooterNote:
+      typeof parsed.receiptFooterNote === 'string'
+        ? parsed.receiptFooterNote
+        : fallback.receiptFooterNote,
+  };
+}

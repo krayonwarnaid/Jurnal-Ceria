@@ -17,6 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { ActivityView } from './components/ActivityView';
+import { AdminBottomNav } from './components/admin/AdminBottomNav';
+import { AdminPortal } from './components/admin/AdminPortal';
 import { AnnouncementManagerModal } from './components/AnnouncementManagerModal';
 import { BottomNav } from './components/BottomNav';
 import { ChildDoodleBackdrop } from './components/ChildDoodleBackdrop';
@@ -58,6 +60,7 @@ import { TEACHER_WHATSAPP_NUMBER } from './data/parentPortalData';
 import { INITIAL_SUBMITTED_REPORTS } from './data/reportHistory';
 import { INITIAL_SCHEDULE_ITEMS } from './data/students';
 import {
+  AdminTab,
   AppTab,
   HomeActivityConfig,
   ParentAccountConfig,
@@ -104,11 +107,12 @@ export default function App() {
     deleteAnnouncement,
   } = useJournalData();
 
-  const [viewMode, setViewMode] = useState<'guru' | 'ibu' | 'bendahara' | 'kepsek'>('guru');
+  const [viewMode, setViewMode] = useState<'guru' | 'ibu' | 'bendahara' | 'kepsek' | 'admin'>('guru');
   const [activeTab, setActiveTab] = useState<AppTab>('beranda');
   const [parentTab, setParentTab] = useState<ParentTab>('beranda');
   const [treasurerTab, setTreasurerTab] = useState<TreasurerTab>('beranda');
   const [principalTab, setPrincipalTab] = useState<PrincipalTab>('beranda');
+  const [adminTab, setAdminTab] = useState<AdminTab>('beranda');
   const [sppShortcutFilter, setSppShortcutFilter] = useState<
     'all' | 'pending' | 'paid'
   >('all');
@@ -677,6 +681,14 @@ export default function App() {
     setViewMode('kepsek');
   };
 
+  const handleRequestSwitchToAdmin = () => {
+    if (viewMode === 'admin') return;
+    setIsHelpOpen(false);
+    setActiveTourGuide(null);
+    setActiveTourStepId(null);
+    setViewMode('admin');
+  };
+
   const handleSubmitPinUnlock = (e: React.FormEvent) => {
     e.preventDefault();
     const expectedPin =
@@ -766,7 +778,9 @@ export default function App() {
                   ? 'Portal Bendahara'
                   : viewMode === 'kepsek'
                     ? 'Portal Kepala Sekolah'
-                    : schoolProfile.schoolName}
+                    : viewMode === 'admin'
+                      ? 'Portal Admin Utama'
+                      : schoolProfile.schoolName}
               </p>
             </div>
           </div>
@@ -818,6 +832,7 @@ export default function App() {
               onSelectIbu={handleRequestSwitchToIbu}
               onSelectBendahara={handleRequestSwitchToBendahara}
               onSelectKepsek={handleRequestSwitchToKepsek}
+              onSelectAdmin={handleRequestSwitchToAdmin}
               onSelectComingSoon={(roleLabel) =>
                 showNoticeToast(`Simulasi peran ${roleLabel} segera hadir`)
               }
@@ -1016,6 +1031,11 @@ export default function App() {
           <PrincipalPortal
             activeTab={principalTab}
             onChangeTab={setPrincipalTab}
+          />
+        ) : viewMode === 'admin' ? (
+          <AdminPortal
+            activeTab={adminTab}
+            onChangeTab={setAdminTab}
           />
         ) : (
           <div key={activeTab} className="animate-tab-enter">
@@ -1561,6 +1581,19 @@ export default function App() {
         />
       )}
 
+      {/* Admin Portal Bottom Navigation */}
+      {viewMode === 'admin' && (
+        <AdminBottomNav
+          activeTab={adminTab}
+          onChangeTab={(nextTab) => {
+            if (nextTab !== adminTab && window.scrollY > 40) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            setAdminTab(nextTab);
+          }}
+        />
+      )}
+
       <UndoToast toast={undoToast} />
 
       {/* Modal Kunci PIN saat membuka Mode Guru atau Portal Wali */}
@@ -1660,7 +1693,7 @@ export default function App() {
       )}
       <HelpCenterModal
         isOpen={isHelpOpen}
-        role={viewMode === 'kepsek' ? 'guru' : viewMode}
+        role={viewMode === 'kepsek' || viewMode === 'admin' ? 'guru' : viewMode}
         onClose={() => setIsHelpOpen(false)}
         onSelectGuide={(guide) => {
           setIsHelpOpen(false);

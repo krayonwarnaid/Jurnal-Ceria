@@ -45,6 +45,10 @@ export interface SchoolProfileConfig {
   schoolName: string;
   className: string;
   academicYear: string;
+  semester?: 'Ganjil' | 'Genap';
+  npsn?: string;
+  address?: string;
+  principalName?: string;
   teachers: ClassTeacher[];
   pinLockEnabled: boolean;
   teacherPin: string;
@@ -100,6 +104,8 @@ export type ParentTab = 'beranda' | 'kegiatan' | 'tabungan' | 'rapor' | 'keuanga
 export type TreasurerTab = 'beranda' | 'spp' | 'tabungan' | 'riwayat' | 'laporan';
 
 export type PrincipalTab = 'beranda' | 'akademik' | 'keuangan' | 'laporan' | 'pengumuman';
+
+export type AdminTab = 'beranda' | 'pengguna' | 'kelas' | 'keuangan' | 'pengaturan';
 
 export interface ParentAccountConfig {
   parentName: string;
@@ -158,3 +164,42 @@ export interface SchoolAnnouncement {
   isPinned?: boolean;
 }
 
+export type ManagedUserRole =
+  | 'Guru'
+  | 'Bendahara'
+  | 'Kepala Sekolah'
+  | 'Wali Murid';
+
+export interface ManagedUserAccount {
+  id: string;
+  fullName: string;
+  role: ManagedUserRole;
+  whatsappNumber: string;
+  className?: string;
+  relationNote?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface ManagedClassGroup {
+  id: string;
+  name: string;
+  teacherName: string;
+}
+
+export interface ClassFeeTariff {
+  className: string;
+  monthlyAmount: number;
+  dueDay: number;
+  defaultNote: string;
+}
+
+export interface SchoolFinanceConfig {
+  classTariffs: ClassFeeTariff[];
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+  receiptPrefix: string;
+  treasurerSignerName: string;
+  receiptFooterNote: string;
+}
