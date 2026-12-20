@@ -95,7 +95,7 @@ export const ParentAccountModal: React.FC<ParentAccountModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500/15 via-teal-500/15 to-emerald-500/15 text-teal-700 dark:text-teal-300">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500/15 via-purple-400/15 to-rose-500/15 text-indigo-600 dark:text-purple-300">
               <User className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -122,7 +122,7 @@ export const ParentAccountModal: React.FC<ParentAccountModalProps> = ({
         </div>
 
         {/* 1. Informasi Siswa & Wali */}
-        <div className="rounded-2xl border border-teal-100/80 bg-gradient-to-br from-sky-50/70 via-white/90 to-emerald-50/70 p-3.5 space-y-3 dark:border-slate-700/80 dark:from-sky-950/35 dark:via-slate-900/90 dark:to-emerald-950/35">
+        <div className="rounded-2xl border border-purple-100/90 bg-gradient-to-br from-sky-50/70 via-purple-50/50 to-rose-50/65 p-3.5 space-y-3 dark:border-slate-700/80 dark:from-slate-800/80 dark:via-purple-950/45 dark:to-rose-950/35">
           <p className="text-xs font-bold text-teal-800 dark:text-teal-300">
             Informasi Siswa &amp; Wali
           </p>
@@ -221,7 +221,7 @@ export const ParentAccountModal: React.FC<ParentAccountModalProps> = ({
               }}
               className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${
                 pinLockEnabled
-                  ? 'bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500'
+                  ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E]'
                   : 'bg-slate-200 dark:bg-slate-700'
               }`}
             >
@@ -280,7 +280,7 @@ export const ParentAccountModal: React.FC<ParentAccountModalProps> = ({
         {/* Action Button */}
         <button
           type="submit"
-          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-teal-500/20 transition-all hover:opacity-95 active:scale-[0.99]"
+          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-purple-500/20 transition-all hover:opacity-95 active:scale-[0.99]"
         >
           <Check className="h-4 w-4" aria-hidden="true" />
           <span>Simpan Perubahan</span>

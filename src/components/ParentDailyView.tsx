@@ -128,7 +128,7 @@ export const ParentDailyView: React.FC<ParentDailyViewProps> = ({
       <section
         aria-label="Status Utama Anak Hari Ini"
         data-tour="ibu-hero-card"
-        className="animate-card-enter relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 p-5 text-white shadow-md shadow-teal-500/20 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 dark:shadow-none"
+        className="animate-card-enter relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] p-5 text-white shadow-md shadow-purple-500/20 dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 dark:shadow-none"
       >
         <div
           aria-hidden="true"
@@ -235,6 +235,7 @@ export const ParentDailyView: React.FC<ParentDailyViewProps> = ({
       <SchoolAnnouncementBoard
         announcements={announcements}
         schoolName={schoolName}
+        activeStudentClass={student.className || className}
       />
 
       {/* 3. Kartu Pesan Suara dari Guru (Jika Ada) */}
@@ -286,7 +287,7 @@ export const ParentDailyView: React.FC<ParentDailyViewProps> = ({
           homeActivity.homeActivityDesc.trim()) && (
           <section
             aria-label="Ide Aktivitas 10 Menit di Rumah"
-            className="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-teal-50/75 to-sky-50/90 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] dark:border-emerald-800/60 dark:from-emerald-950/70 dark:via-teal-950/65 dark:to-slate-900/90 dark:shadow-none"
+            className="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-sky-50/85 via-purple-50/65 to-rose-50/85 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] dark:border-emerald-800/60 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45 dark:shadow-none"
           >
             <span className="inline-flex mb-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100/80 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
               Tanpa Layar HP
@@ -312,7 +313,7 @@ export const ParentDailyView: React.FC<ParentDailyViewProps> = ({
       {miniReport && miniReport.narrativeText.trim() && (
         <section
           aria-label={`Rapor Mini ${miniReport.periodLabel}`}
-          className="rounded-3xl border border-teal-200/85 bg-gradient-to-br from-sky-50/90 via-white/95 to-emerald-50/80 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] space-y-3 dark:border-teal-800/60 dark:from-sky-950/65 dark:via-slate-900/95 dark:to-emerald-950/65 dark:shadow-none"
+          className="rounded-3xl border border-purple-200/75 bg-gradient-to-br from-sky-50/85 via-purple-50/60 to-rose-50/80 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] space-y-3 dark:border-purple-800/50 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45 dark:shadow-none"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">

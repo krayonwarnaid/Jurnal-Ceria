@@ -424,7 +424,7 @@ export const PrincipalFinance: React.FC = () => {
                 aria-pressed={isActive}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                   isActive
-                    ? 'bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white shadow-xs'
+                    ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                     : 'border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
@@ -590,7 +590,7 @@ export const PrincipalFinance: React.FC = () => {
                 <div className="mt-2.5 flex items-center gap-2.5">
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] transition-all duration-300"
                       style={{ width: `${cls.compliancePct}%` }}
                     />
                   </div>
@@ -641,7 +641,7 @@ export const PrincipalFinance: React.FC = () => {
               }}
               className={`min-h-[36px] rounded-xl px-1.5 py-1 text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap ${
                 typeFilter === opt.id
-                  ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                  ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >

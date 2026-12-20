@@ -261,7 +261,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
       {/* Header Jadwal + Simulasi Jam Uji Coba */}
       <section
         data-tour="guru-activity-header"
-        className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-teal-400/10 to-emerald-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-800/80 dark:from-sky-950/50 dark:via-slate-900/90 dark:to-emerald-950/40"
+        className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-purple-400/10 to-rose-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-800/80 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -283,7 +283,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             type="button"
             data-tour="guru-activity-add-btn"
             onClick={openCreateModal}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-2xl border border-teal-600/50 bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3 py-2 text-xs font-bold text-white shadow-sm shadow-teal-200/60 transition-all hover:opacity-95 active:translate-y-[1px] dark:border-teal-500/40 dark:shadow-none"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-2xl border border-teal-600/50 bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3 py-2 text-xs font-bold text-white shadow-sm shadow-purple-200/55 transition-all hover:opacity-95 active:translate-y-[1px] dark:border-teal-500/40 dark:shadow-none"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap">Tambah</span>
@@ -374,7 +374,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                 }}
                 className={`relative min-w-[85%] max-w-[85%] snap-center shrink-0 flex flex-col justify-between overflow-hidden rounded-3xl p-4 sm:p-5 transition-all duration-300 ${
                   isLive
-                    ? 'bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 text-white border border-white/25 shadow-lg shadow-teal-500/20 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 dark:border-teal-400/25 dark:shadow-none'
+                    ? 'bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white border border-white/25 shadow-lg shadow-purple-500/20 dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 dark:border-teal-400/25 dark:shadow-none'
                     : 'bg-white/95 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm dark:shadow-none'
                 }`}
               >
@@ -403,7 +403,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                       </span>
 
                       {isLive ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-teal-700 shadow-sm">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 shadow-sm">
                           <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
                             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/75" />
                             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -519,7 +519,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                     <span
                       className={`block h-2 rounded-full transition-all duration-300 ${
                         isViewed
-                          ? 'w-6 bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500'
+                          ? 'w-6 bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E]'
                           : isItemPast
                             ? 'w-2 bg-emerald-500 group-hover:bg-emerald-600'
                             : 'w-2 bg-slate-300 dark:bg-slate-600 group-hover:bg-slate-400 dark:group-hover:bg-slate-500'
@@ -668,7 +668,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[44px] w-full rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-teal-500/20 transition-all hover:opacity-95 active:scale-[0.98] dark:shadow-none"
+                    className="min-h-[44px] w-full rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-purple-500/20 transition-all hover:opacity-95 active:scale-[0.98] dark:shadow-none"
                   >
                     Simpan
                   </button>

@@ -7,7 +7,7 @@ import {
 } from '../types/journal';
 
 export const SCHOOL_NAME = 'TK. HARAPAN BUNDA';
-export const CLASS_NAME = 'Kelompok B1';
+export const CLASS_NAME = 'Kel. Bintang Kejora';
 export const ACADEMIC_YEAR = '2026/2027';
 
 export const CLASS_GROUP_OPTIONS: string[] = [

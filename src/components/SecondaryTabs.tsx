@@ -268,7 +268,7 @@ export const RecapView: React.FC<RecapViewProps> = ({
           onClick={() => setRekapSubTab('rekap')}
           className={
             rekapSubTab === 'rekap'
-              ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 font-semibold shadow-sm rounded-xl py-2 text-sm transition-all duration-200'
+              ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-purple-200 font-semibold shadow-sm rounded-xl py-2 text-sm transition-all duration-200'
               : 'text-slate-500 dark:text-slate-400 font-medium rounded-xl py-2 text-sm hover:text-slate-700 dark:hover:text-slate-200 transition-all duration-200'
           }
         >
@@ -281,7 +281,7 @@ export const RecapView: React.FC<RecapViewProps> = ({
           onClick={() => setRekapSubTab('riwayat')}
           className={
             rekapSubTab === 'riwayat'
-              ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 font-semibold shadow-sm rounded-xl py-2 text-sm transition-all duration-200'
+              ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-purple-200 font-semibold shadow-sm rounded-xl py-2 text-sm transition-all duration-200'
               : 'text-slate-500 dark:text-slate-400 font-medium rounded-xl py-2 text-sm hover:text-slate-700 dark:hover:text-slate-200 transition-all duration-200'
           }
         >
@@ -294,7 +294,7 @@ export const RecapView: React.FC<RecapViewProps> = ({
           {/* Wrapper Sorotan Langkah 2: Filter Bulan/Tahun + Periode + 3 Kartu Statistik */}
           <div data-tour="guru-rekap-period-summary" className="space-y-4 rounded-3xl">
             {/* 1. Filter Bulan & Tahun + Filter Periode */}
-            <section className="print:hidden rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-teal-400/10 to-emerald-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-800/80 dark:from-sky-950/50 dark:via-slate-900/90 dark:to-emerald-950/40">
+            <section className="print:hidden rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-purple-400/10 to-rose-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-800/80 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45">
             <div className="grid grid-cols-2 gap-2.5">
           <div className="relative flex items-center">
             <select
@@ -427,7 +427,7 @@ export const RecapView: React.FC<RecapViewProps> = ({
       ) : (
         <div key="riwayat" className="animate-tab-enter space-y-4">
           {/* Filter Bulan & Tahun untuk Riwayat */}
-          <section className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-teal-400/10 to-emerald-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-800/80 dark:from-sky-950/50 dark:via-slate-900/90 dark:to-emerald-950/40">
+          <section className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-purple-400/10 to-rose-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-800/80 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45">
             <div className="grid grid-cols-2 gap-2.5">
               <div className="relative flex items-center">
                 <select

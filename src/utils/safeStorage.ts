@@ -1,7 +1,9 @@
 import {
   AbsentReason,
+  AnnouncementAuthorRole,
   AnnouncementCategory,
   AnnouncementTargetAudience,
+  AnnouncementTargetScope,
   ClassFeeTariff,
   ClassTeacher,
   FeePaymentRecord,
@@ -18,6 +20,7 @@ import {
   TeacherRole,
 } from '../types/journal';
 import { DEFAULT_AVATAR_FEMALE, DEFAULT_AVATAR_MALE } from '../data/students';
+import { normalizeAnnouncement } from './announcements';
 
 const VALID_TEACHER_ROLES: TeacherRole[] = [
   'Wali Kelas',
@@ -37,6 +40,19 @@ const VALID_ANNOUNCEMENT_TARGETS: AnnouncementTargetAudience[] = [
   'all',
   'parent',
   'teacher',
+];
+
+const VALID_ANNOUNCEMENT_SCOPES: AnnouncementTargetScope[] = [
+  'all',
+  'teachers',
+  'parents',
+  'class',
+];
+
+const VALID_ANNOUNCEMENT_AUTHOR_ROLES: AnnouncementAuthorRole[] = [
+  'kepsek',
+  'admin',
+  'guru',
 ];
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -94,7 +110,9 @@ export function parseSchoolProfileFromStorage(
         : fallback.schoolName,
     className:
       typeof parsed.className === 'string' && parsed.className.trim()
-        ? parsed.className
+        ? parsed.className.trim().toLowerCase() === 'kelompok b1'
+          ? 'Kel. Bintang Kejora'
+          : parsed.className
         : fallback.className,
     academicYear:
       typeof parsed.academicYear === 'string' && parsed.academicYear.trim()
@@ -173,32 +191,54 @@ export function parseAnnouncementsFromStorage(
         ? item.summary
         : content.slice(0, 100);
 
-    const targetAudience: AnnouncementTargetAudience =
+    const targetAudience: AnnouncementTargetAudience | undefined =
       VALID_ANNOUNCEMENT_TARGETS.includes(
         item.targetAudience as AnnouncementTargetAudience
       )
         ? (item.targetAudience as AnnouncementTargetAudience)
-        : 'all';
+        : undefined;
 
-    validItems.push({
-      id:
-        typeof item.id === 'string' && item.id.trim()
-          ? item.id
-          : `ann-safe-${i}`,
-      title,
-      summary,
-      content,
-      date,
-      eventDate:
-        typeof item.eventDate === 'string' ? item.eventDate : undefined,
-      category,
-      targetAudience,
-      sender:
-        typeof item.sender === 'string' && item.sender.trim()
-          ? item.sender
-          : 'Wali Kelas',
-      isPinned: Boolean(item.isPinned),
-    });
+    const targetScope: AnnouncementTargetScope | undefined =
+      VALID_ANNOUNCEMENT_SCOPES.includes(
+        item.targetScope as AnnouncementTargetScope
+      )
+        ? (item.targetScope as AnnouncementTargetScope)
+        : undefined;
+
+    const targetClass =
+      typeof item.targetClass === 'string' ? item.targetClass.trim() : undefined;
+
+    const authorRole: AnnouncementAuthorRole | undefined =
+      VALID_ANNOUNCEMENT_AUTHOR_ROLES.includes(
+        item.authorRole as AnnouncementAuthorRole
+      )
+        ? (item.authorRole as AnnouncementAuthorRole)
+        : undefined;
+
+    validItems.push(
+      normalizeAnnouncement({
+        id:
+          typeof item.id === 'string' && item.id.trim()
+            ? item.id
+            : `ann-safe-${i}`,
+        title,
+        summary,
+        content,
+        date,
+        eventDate:
+          typeof item.eventDate === 'string' ? item.eventDate : undefined,
+        category,
+        targetAudience,
+        targetScope,
+        targetClass,
+        authorRole,
+        sender:
+          typeof item.sender === 'string' && item.sender.trim()
+            ? item.sender
+            : 'Wali Kelas',
+        isPinned: Boolean(item.isPinned),
+      })
+    );
   }
 
   return validItems;

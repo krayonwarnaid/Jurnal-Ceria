@@ -405,7 +405,7 @@ export const PrincipalReports: React.FC = () => {
             <button
               type="button"
               onClick={() => triggerPrintMode('executive')}
-              className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap transition-all"
+              className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap transition-all"
             >
               <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Cetak Laporan PDF (A4)</span>
@@ -428,7 +428,7 @@ export const PrincipalReports: React.FC = () => {
                   aria-pressed={isActive}
                   className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white shadow-xs'
+                      ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                       : 'border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >

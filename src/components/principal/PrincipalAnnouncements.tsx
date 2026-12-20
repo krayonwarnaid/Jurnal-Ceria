@@ -17,20 +17,46 @@ import {
 import { useJournalData } from '../../context/JournalDataContext';
 import {
   AnnouncementCategory,
-  AnnouncementTargetAudience,
+  AnnouncementTargetScope,
   SchoolAnnouncement,
 } from '../../types/journal';
+import {
+  getAnnouncementTargetBadgeLabel,
+  mapScopeToAudience,
+  normalizeAnnouncement,
+} from '../../utils/announcements';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { safeReadStorageJson, safeWriteStorageJson } from '../../utils/safeStorage';
 
 const PRINCIPAL_ANN_TARGET_KEY = 'jurnal_ceria_principal_ann_target_v1';
 const ANNOUNCEMENTS_PER_PAGE = 5;
 
-const TARGET_LABEL_MAP: Record<AnnouncementTargetAudience, string> = {
-  all: 'Semua',
-  parent: 'Wali Murid',
-  teacher: 'Guru',
-};
+function toFormTargetValue(item: SchoolAnnouncement): string {
+  const norm = normalizeAnnouncement(item);
+  if (norm.targetScope === 'class' && norm.targetClass) {
+    return `class:${norm.targetClass}`;
+  }
+  return norm.targetScope || 'all';
+}
+
+function parseFormTargetValue(value: string): {
+  targetScope: AnnouncementTargetScope;
+  targetClass: string;
+} {
+  if (value.startsWith('class:')) {
+    const cls = value.slice(6).trim();
+    if (cls) {
+      return { targetScope: 'class', targetClass: cls };
+    }
+  }
+  if (value === 'teachers' || value === 'teacher') {
+    return { targetScope: 'teachers', targetClass: '' };
+  }
+  if (value === 'parents' || value === 'parent') {
+    return { targetScope: 'parents', targetClass: '' };
+  }
+  return { targetScope: 'all', targetClass: '' };
+}
 
 const CATEGORY_META: Record<
   AnnouncementCategory,
@@ -85,12 +111,16 @@ type TargetFilter = 'all' | 'parent' | 'teacher';
 export const PrincipalAnnouncements: React.FC = () => {
   const {
     announcements,
+    classOptions,
     saveAnnouncement,
     deleteAnnouncement,
   } = useJournalData();
 
   const safeAnnouncements = useMemo(
-    () => (Array.isArray(announcements) ? announcements : []),
+    () =>
+      (Array.isArray(announcements) ? announcements : []).map(
+        normalizeAnnouncement
+      ),
     [announcements]
   );
 
@@ -112,7 +142,7 @@ export const PrincipalAnnouncements: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<SchoolAnnouncement | null>(null);
   const [formTitle, setFormTitle] = useState('');
-  const [formTarget, setFormTarget] = useState<AnnouncementTargetAudience>('all');
+  const [formTargetValue, setFormTargetValue] = useState<string>('all');
   const [formCategory, setFormCategory] = useState<'' | AnnouncementCategory>('');
   const [formContent, setFormContent] = useState('');
   const [formPinned, setFormPinned] = useState(false);
@@ -151,9 +181,16 @@ export const PrincipalAnnouncements: React.FC = () => {
     const q = searchQuery.trim().toLowerCase();
     return [...safeAnnouncements]
       .filter((item) => {
-        const itemTarget = item.targetAudience || 'all';
-        if (targetFilter === 'parent' && itemTarget !== 'parent') return false;
-        if (targetFilter === 'teacher' && itemTarget !== 'teacher') return false;
+        if (
+          targetFilter === 'parent' &&
+          item.targetScope !== 'parents' &&
+          item.targetScope !== 'class'
+        ) {
+          return false;
+        }
+        if (targetFilter === 'teacher' && item.targetScope !== 'teachers') {
+          return false;
+        }
         if (categoryFilter !== 'all' && item.category !== categoryFilter) {
           return false;
         }
@@ -186,7 +223,7 @@ export const PrincipalAnnouncements: React.FC = () => {
   const openCreateModal = () => {
     setEditingItem(null);
     setFormTitle('');
-    setFormTarget('all');
+    setFormTargetValue('all');
     setFormCategory('');
     setFormContent('');
     setFormPinned(false);
@@ -197,7 +234,7 @@ export const PrincipalAnnouncements: React.FC = () => {
   const openEditModal = (item: SchoolAnnouncement) => {
     setEditingItem(item);
     setFormTitle(item.title || '');
-    setFormTarget(item.targetAudience || 'all');
+    setFormTargetValue(toFormTargetValue(item));
     setFormCategory(item.category || '');
     setFormContent(item.content || item.summary || '');
     setFormPinned(Boolean(item.isPinned));
@@ -240,6 +277,7 @@ export const PrincipalAnnouncements: React.FC = () => {
     }
 
     const isNew = editingItem === null;
+    const { targetScope, targetClass } = parseFormTargetValue(formTargetValue);
     const payload: SchoolAnnouncement = {
       id: editingItem?.id ?? `ann-${Date.now()}`,
       title: cleanTitle,
@@ -248,7 +286,10 @@ export const PrincipalAnnouncements: React.FC = () => {
       date: editingItem?.date || todayDate,
       eventDate: editingItem?.eventDate,
       category: formCategory,
-      targetAudience: formTarget,
+      targetAudience: mapScopeToAudience(targetScope),
+      targetScope,
+      targetClass,
+      authorRole: editingItem?.authorRole || 'kepsek',
       sender: editingItem?.sender || 'Kepala Sekolah',
       isPinned: formPinned,
     };
@@ -282,7 +323,7 @@ export const PrincipalAnnouncements: React.FC = () => {
         <button
           type="button"
           onClick={openCreateModal}
-          className="flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap transition-all"
+          className="flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap transition-all"
         >
           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Buat Pengumuman</span>
@@ -346,7 +387,7 @@ export const PrincipalAnnouncements: React.FC = () => {
               onClick={() => handleChangeTargetFilter(opt.id)}
               className={`min-h-[36px] rounded-xl px-2 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
                 targetFilter === opt.id
-                  ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                  ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -414,8 +455,7 @@ export const PrincipalAnnouncements: React.FC = () => {
             <div className="space-y-2.5">
               {paginatedAnnouncements.map((item) => {
                 const catMeta = CATEGORY_META[item.category] ?? CATEGORY_META.info;
-                const targetKey: AnnouncementTargetAudience = item.targetAudience || 'all';
-                const targetLabel = TARGET_LABEL_MAP[targetKey];
+                const targetLabel = getAnnouncementTargetBadgeLabel(item, true);
                 const isConfirmingDelete = confirmDeleteId === item.id;
 
                 return (
@@ -650,16 +690,23 @@ export const PrincipalAnnouncements: React.FC = () => {
                   <div className="relative">
                     <select
                       id="principal-ann-target"
-                      value={formTarget}
+                      value={formTargetValue}
                       onChange={(e) => {
-                        setFormTarget(e.target.value as AnnouncementTargetAudience);
+                        setFormTargetValue(e.target.value);
                         setFormError('');
                       }}
                       className="min-h-[42px] w-full appearance-none rounded-2xl border border-slate-200 bg-white px-3.5 pr-9 text-sm font-semibold text-slate-800 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                     >
                       <option value="all">Semua (Guru &amp; Wali)</option>
-                      <option value="parent">Wali Murid</option>
-                      <option value="teacher">Guru</option>
+                      <option value="teachers">Guru</option>
+                      <option value="parents">Wali Murid</option>
+                      <optgroup label="Khusus Kelompok Kelas">
+                        {classOptions.map((cls) => (
+                          <option key={cls} value={`class:${cls}`}>
+                            {cls}
+                          </option>
+                        ))}
+                      </optgroup>
                     </select>
                     <ChevronDown
                       className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -796,7 +843,7 @@ export const PrincipalAnnouncements: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
+                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
                 >
                   {editingItem ? 'Simpan Perubahan' : 'Publikasikan'}
                 </button>

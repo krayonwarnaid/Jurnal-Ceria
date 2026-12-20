@@ -13,12 +13,17 @@ import {
   X,
 } from 'lucide-react';
 import { AnnouncementCategory, SchoolAnnouncement } from '../types/journal';
+import {
+  filterAnnouncementsForParent,
+  normalizeAnnouncement,
+} from '../utils/announcements';
 
 const READ_STORAGE_KEY = 'jurnal_ceria_read_announcements_v1';
 
 interface SchoolAnnouncementBoardProps {
   announcements: SchoolAnnouncement[];
   schoolName?: string;
+  activeStudentClass?: string;
 }
 
 const CATEGORY_META: Record<
@@ -75,6 +80,7 @@ const CATEGORY_META: Record<
 export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = ({
   announcements,
   schoolName,
+  activeStudentClass,
 }) => {
   const [filter, setFilter] = useState<'all' | AnnouncementCategory>('all');
   const [selected, setSelected] = useState<SchoolAnnouncement | null>(null);
@@ -105,8 +111,11 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
   };
 
   const visibleForParents = useMemo(
-    () => announcements.filter((a) => a.targetAudience !== 'teacher'),
-    [announcements]
+    () =>
+      filterAnnouncementsForParent(announcements, activeStudentClass).map(
+        normalizeAnnouncement
+      ),
+    [announcements, activeStudentClass]
   );
 
   const sortedAnnouncements = useMemo(() => {
@@ -213,7 +222,7 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
                   onClick={() => handleOpenDetail(item)}
                   className={`group w-full rounded-2xl border p-3 text-left transition-all active:scale-[0.99] cursor-pointer ${
                     item.isPinned
-                      ? 'border-teal-200/85 bg-gradient-to-br from-sky-50/75 via-white to-emerald-50/65 hover:border-teal-300 dark:border-teal-700/60 dark:from-sky-950/35 dark:via-slate-800/80 dark:to-emerald-950/30'
+                      ? 'border-purple-200/75 bg-gradient-to-br from-sky-50/75 via-purple-50/50 to-rose-50/65 hover:border-purple-300 dark:border-purple-700/50 dark:from-slate-800/80 dark:via-purple-950/45 dark:to-rose-950/35'
                       : 'border-slate-100 bg-slate-50/60 hover:border-teal-200/80 hover:bg-teal-50/20 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-teal-700/60'
                   }`}
                 >
@@ -232,6 +241,11 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
                           {item.isPinned && <Pin className="h-2.5 w-2.5" aria-hidden="true" />}
                           <span>{meta.label}</span>
                         </span>
+                        {item.targetScope === 'class' && item.targetClass && (
+                          <span className="rounded-full border border-teal-200/80 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700 dark:border-teal-700/60 dark:bg-teal-950/60 dark:text-teal-300">
+                            {item.targetClass}
+                          </span>
+                        )}
                         <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
                           {item.eventDate || item.date}
                         </span>
@@ -336,7 +350,7 @@ export const SchoolAnnouncementBoard: React.FC<SchoolAnnouncementBoardProps> = (
                     <button
                       type="button"
                       onClick={() => setSelected(null)}
-                      className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
+                      className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
                     >
                       <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Mengerti &amp; Tutup</span>

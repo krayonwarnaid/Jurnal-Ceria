@@ -249,7 +249,7 @@ const OfficialReceiptModal: React.FC<OfficialReceiptModalProps> = ({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="min-h-[44px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
+                className="min-h-[44px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
               >
                 <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="whitespace-nowrap">Cetak PDF</span>
@@ -697,7 +697,7 @@ const QuickSavingsMutationModal: React.FC<QuickSavingsMutationModalProps> = ({
           </button>
           <button
             type="submit"
-            className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
+            className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
           >
             Simpan Mutasi
           </button>
@@ -890,7 +890,7 @@ export const TreasurerBerandaView: React.FC<TreasurerBerandaViewProps> = ({
       <section
         data-tour="bendahara-hero"
         aria-label="Ringkasan Kas Bulan Ini"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 p-5 text-white shadow-lg shadow-teal-500/20 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 dark:shadow-none"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] p-5 text-white shadow-lg shadow-purple-500/20 dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 dark:shadow-none"
       >
         <div
           aria-hidden="true"
@@ -1444,7 +1444,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
               setIndividualFormError('');
               setIsBulkModalOpen(true);
             }}
-            className="flex w-full min-h-[42px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+            className="flex w-full min-h-[42px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
           >
             <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>+ Buat Tagihan</span>
@@ -1469,7 +1469,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
               }}
               className={`min-h-[36px] rounded-xl px-2 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
                 statusFilter === opt.id
-                  ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                  ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -1652,7 +1652,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                             setConfirmMethod('Transfer Bank BSI');
                             setConfirmBill(bill);
                           }}
-                          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+                          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
                         >
                           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                           <span>Tandai Lunas</span>
@@ -1765,7 +1765,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                     }}
                     className={`min-h-[38px] rounded-xl px-2 py-1.5 text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${
                       billMode === 'massal'
-                        ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                        ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                     }`}
                   >
@@ -1779,7 +1779,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                     }}
                     className={`min-h-[38px] rounded-xl px-2 py-1.5 text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${
                       billMode === 'perorangan'
-                        ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                        ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                     }`}
                   >
@@ -2179,7 +2179,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99] transition-all whitespace-nowrap flex items-center justify-center"
+                    className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99] transition-all whitespace-nowrap flex items-center justify-center"
                   >
                     {billMode === 'massal'
                       ? `Terbitkan (${targetStudentsForBulk.length} Siswa)`
@@ -2278,7 +2278,7 @@ export const TreasurerSppView: React.FC<TreasurerSppViewProps> = ({
                     onMarkPaid(confirmBill.id, confirmMethod);
                     setConfirmBill(null);
                   }}
-                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-bold text-white shadow-sm"
+                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-bold text-white shadow-sm"
                 >
                   Ya, Tandai Lunas
                 </button>
@@ -2597,7 +2597,7 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
       <section
         data-tour="bendahara-tabungan-summary"
         aria-label="Ringkasan Saldo Tabungan Kelas"
-        className="rounded-3xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 p-4 sm:p-5 text-white shadow-md shadow-teal-500/20 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 dark:shadow-none space-y-3"
+        className="rounded-3xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] p-4 sm:p-5 text-white shadow-md shadow-purple-500/20 dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 dark:shadow-none space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
@@ -2727,7 +2727,7 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
                     key={student.id}
                     type="button"
                     onClick={() => setSelectedStudent(student)}
-                    className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white/95 px-3.5 py-2.5 text-left transition-all hover:border-teal-200 hover:bg-teal-50/25 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/60 dark:hover:border-teal-700/60"
+                    className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white/95 px-3.5 py-2.5 text-left transition-all hover:border-purple-200 hover:bg-purple-50/25 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/60 dark:hover:border-purple-700/60"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <StudentAvatar student={student} sizeClass="h-9 w-9" />
@@ -2903,7 +2903,7 @@ export const TreasurerTabunganView: React.FC<TreasurerTabunganViewProps> = ({
                 <button
                   type="button"
                   onClick={handlePrintStudentLedger}
-                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3 py-2 text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-1.5 shadow-sm"
+                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3 py-2 text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Cetak Mutasi A4</span>
@@ -3147,7 +3147,7 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
           <button
             type="button"
             onClick={() => setIsPrintPreviewOpen(true)}
-            className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+            className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
           >
             <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Cetak Laporan PDF (A4)</span>
@@ -3487,7 +3487,7 @@ export const TreasurerLaporanView: React.FC<TreasurerLaporanViewProps> = ({
                   <button
                     type="button"
                     onClick={triggerPrint}
-                    className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-bold text-white flex items-center justify-center gap-1.5 shadow-sm"
+                    className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-bold text-white flex items-center justify-center gap-1.5 shadow-sm"
                   >
                     <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Cetak / Simpan PDF</span>
@@ -3818,7 +3818,7 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
                   aria-pressed={isActive}
                   className={`flex-1 min-h-[36px] rounded-xl px-3 text-xs font-bold transition-all ${
                     isActive
-                      ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300'
+                      ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-purple-200'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
@@ -4125,7 +4125,7 @@ export const TreasurerRiwayatView: React.FC<TreasurerRiwayatViewProps> = ({
                       setSelectedMutationDetail(null);
                       setSelectedReceipt(rec);
                     }}
-                    className="flex-1 min-h-[42px] rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95"
+                    className="flex-1 min-h-[42px] rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95"
                   >
                     <Receipt className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Lihat Kuitansi</span>

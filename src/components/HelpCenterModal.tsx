@@ -187,7 +187,7 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
     >
       <div className="animate-card-enter relative z-[110] w-full max-w-md overflow-hidden rounded-3xl border border-white/80 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95 not-italic">
         {/* 1. Header Ceria dengan Maskot Zeno */}
-        <div className="relative overflow-hidden border-b border-teal-100/80 bg-gradient-to-br from-sky-50 via-teal-50 to-emerald-50 px-4 py-3.5 dark:border-slate-700/80 dark:from-slate-800 dark:via-slate-900 dark:to-teal-950/60">
+        <div className="relative overflow-hidden border-b border-purple-100/80 bg-gradient-to-br from-sky-50 via-purple-50 to-rose-50 px-4 py-3.5 dark:border-slate-700/80 dark:from-slate-800/90 dark:via-purple-950/55 dark:to-rose-950/45">
           {/* Hiasan lingkaran blur pastel sudut */}
           <div
             aria-hidden="true"
@@ -215,7 +215,7 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
               className="drop-shadow-md"
             />
             <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold text-teal-700 shadow-2xs dark:bg-slate-800/90 dark:text-teal-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 shadow-2xs dark:bg-slate-800/90 dark:text-purple-200">
                 <span>Pusat Bantuan</span>
                 <span aria-hidden="true">&bull;</span>
                 <span>{portalLabel}</span>

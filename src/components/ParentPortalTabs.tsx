@@ -306,7 +306,7 @@ export const ParentKegiatanView: React.FC<ParentKegiatanViewProps> = ({
   return (
     <div className="space-y-4 pb-24 not-italic">
       {/* Header Banner */}
-      <section className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-teal-400/10 to-emerald-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-700/75 dark:from-sky-950/60 dark:via-teal-950/50 dark:to-emerald-950/60 dark:shadow-none">
+      <section className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-purple-400/10 to-rose-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-700/75 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45 dark:shadow-none">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-white/90 text-teal-600 shadow-sm dark:bg-slate-800/90 dark:text-teal-300">
@@ -322,7 +322,7 @@ export const ParentKegiatanView: React.FC<ParentKegiatanViewProps> = ({
             </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-teal-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-teal-700 tabular-nums dark:border-slate-700 dark:bg-slate-800/90 dark:text-teal-300">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-purple-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 tabular-nums dark:border-purple-700/60 dark:bg-slate-800/90 dark:text-purple-200">
             <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>{formatTimeWibDisplay(activeTimeString)} WIB</span>
           </span>
@@ -442,7 +442,7 @@ export const ParentKegiatanView: React.FC<ParentKegiatanViewProps> = ({
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                           isLive
-                            ? 'border-white/80 bg-white/95 text-teal-700 shadow-2xs'
+                            ? 'border-white/80 bg-white/95 text-indigo-700 shadow-2xs'
                             : statusPillClass
                         }`}
                       >
@@ -583,13 +583,13 @@ export const ParentKegiatanView: React.FC<ParentKegiatanViewProps> = ({
                   <div
                     key={item.id}
                     onClick={handleCardClick}
-                    className={`absolute inset-x-1 h-[138px] rounded-3xl p-[2px] overflow-hidden shadow-lg shadow-teal-500/25 dark:shadow-teal-950/40 transition-all duration-300 ease-out active:scale-[0.99] cursor-pointer ${positionClass}`}
+                    className={`absolute inset-x-1 h-[138px] rounded-3xl p-[2px] overflow-hidden shadow-lg shadow-purple-500/25 dark:shadow-purple-950/40 transition-all duration-300 ease-out active:scale-[0.99] cursor-pointer ${positionClass}`}
                   >
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-[-100%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_215deg,rgba(255,255,255,0.4)_270deg,#67e8f9_315deg,#ffffff_360deg)] animate-[spin_5s_linear_infinite] motion-reduce:animate-none"
                     />
-                    <div className="relative h-full w-full overflow-hidden rounded-[22px] bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 text-white px-4 py-3">
+                    <div className="relative h-full w-full overflow-hidden rounded-[22px] bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 text-white px-4 py-3">
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10 blur-xl"
@@ -847,7 +847,7 @@ export const ParentTabunganView: React.FC<ParentTabunganViewProps> = ({
       <section
         aria-label="Saldo Tabungan Siswa"
         data-tour="ibu-tabungan-balance"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 p-5 text-white shadow-lg shadow-teal-500/20 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 dark:shadow-none"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] p-5 text-white shadow-lg shadow-purple-500/20 dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 dark:shadow-none"
       >
         <div
           aria-hidden="true"
@@ -935,7 +935,7 @@ export const ParentTabunganView: React.FC<ParentTabunganViewProps> = ({
                 onClick={() => setRecapPeriod(p.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                   recapPeriod === p.id
-                    ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                    ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
@@ -1024,7 +1024,7 @@ export const ParentTabunganView: React.FC<ParentTabunganViewProps> = ({
                 onClick={() => setFilterType(opt.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                   filterType === opt.id
-                    ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                    ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
@@ -1042,7 +1042,7 @@ export const ParentTabunganView: React.FC<ParentTabunganViewProps> = ({
                 key={tx.id}
                 type="button"
                 onClick={() => setSelectedTransaction(tx)}
-                className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white/90 px-3.5 py-3 hover:border-teal-200/80 hover:bg-teal-50/25 cursor-pointer active:scale-[0.98] transition-all dark:border-slate-800 dark:bg-slate-800/60 dark:hover:border-teal-700/60 dark:hover:bg-teal-950/25 text-left group"
+                className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white/90 px-3.5 py-3 hover:border-purple-200/80 hover:bg-purple-50/25 cursor-pointer active:scale-[0.98] transition-all dark:border-slate-800 dark:bg-slate-800/60 dark:hover:border-purple-700/60 dark:hover:bg-purple-950/25 text-left group"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
@@ -1241,7 +1241,7 @@ export const ParentTabunganView: React.FC<ParentTabunganViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePrintProof(selectedTransaction)}
-                  className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
+                  className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
                 >
                   <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="whitespace-nowrap">Cetak Bukti</span>
@@ -1518,7 +1518,7 @@ export const ParentRaporView: React.FC<ParentRaporViewProps> = ({
       {/* Kartu Rapor Terpilih */}
       <section
         data-tour="ibu-rapor-card"
-        className="rounded-3xl border border-teal-200/80 bg-gradient-to-br from-sky-50/85 via-white/95 to-emerald-50/85 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] space-y-3.5 dark:border-teal-800/60 dark:from-sky-950/60 dark:via-slate-900/95 dark:to-emerald-950/60 dark:shadow-none"
+        className="rounded-3xl border border-purple-200/75 bg-gradient-to-br from-sky-50/85 via-purple-50/60 to-rose-50/80 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] space-y-3.5 dark:border-purple-800/50 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45 dark:shadow-none"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1552,7 +1552,7 @@ export const ParentRaporView: React.FC<ParentRaporViewProps> = ({
           <button
             type="button"
             onClick={() => setIsReadingModalOpen(true)}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 active:scale-[0.99]"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 active:scale-[0.99]"
           >
             <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Baca Rapor</span>
@@ -1561,7 +1561,7 @@ export const ParentRaporView: React.FC<ParentRaporViewProps> = ({
           <button
             type="button"
             onClick={handlePrintPdf}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border border-teal-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-50 active:scale-[0.99] dark:border-teal-800/70 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border border-purple-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-indigo-700 transition-colors hover:bg-purple-50 active:scale-[0.99] dark:border-purple-800/60 dark:bg-slate-800 dark:text-purple-200 dark:hover:bg-slate-700"
           >
             <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Cetak PDF</span>
@@ -1662,7 +1662,7 @@ export const ParentRaporView: React.FC<ParentRaporViewProps> = ({
                 <button
                   type="button"
                   onClick={handlePrintPdf}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-semibold text-white"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
                   <span>Cetak PDF</span>
@@ -1954,11 +1954,11 @@ export const ParentKeuanganView: React.FC<ParentKeuanganViewProps> = ({
       <section
         aria-label="Ringkasan Status Pembayaran SPP"
         data-tour="ibu-keuangan-summary"
-        className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/12 via-teal-400/10 to-emerald-500/12 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] dark:border-slate-700/75 dark:from-sky-950/60 dark:via-teal-950/50 dark:to-emerald-950/60 dark:shadow-none"
+        className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/12 via-purple-400/10 to-rose-500/12 p-5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.04)] dark:border-slate-700/75 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45 dark:shadow-none"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 text-white shadow-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-sm">
               <Wallet className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -2031,7 +2031,7 @@ export const ParentKeuanganView: React.FC<ParentKeuanganViewProps> = ({
                 onClick={() => setStatusFilter(opt.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                   statusFilter === opt.id
-                    ? 'bg-white text-teal-700 shadow-sm dark:bg-slate-900 dark:text-teal-300'
+                    ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-purple-200'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
@@ -2084,7 +2084,7 @@ export const ParentKeuanganView: React.FC<ParentKeuanganViewProps> = ({
                       type="button"
                       data-tour={isFirstPending ? 'btn-info-bayar' : undefined}
                       onClick={() => setSelectedPendingBill(payment)}
-                      className="shrink-0 inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition-opacity shadow-sm"
+                      className="shrink-0 inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition-opacity shadow-sm"
                     >
                       <span>Info Bayar</span>
                     </button>
@@ -2220,7 +2220,7 @@ export const ParentKeuanganView: React.FC<ParentKeuanganViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePrintReceipt(selectedReceipt)}
-                  className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
+                  className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
                 >
                   <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="whitespace-nowrap">Cetak PDF</span>
@@ -2347,7 +2347,7 @@ export const ParentKeuanganView: React.FC<ParentKeuanganViewProps> = ({
                       onNotice('No. VA BSI: 880100234567');
                     }
                   }}
-                  className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
+                  className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"
                 >
                   <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="whitespace-nowrap">Salin No. VA</span>

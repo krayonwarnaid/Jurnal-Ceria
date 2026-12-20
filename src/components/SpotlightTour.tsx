@@ -325,7 +325,7 @@ export const SpotlightTour: React.FC<SpotlightTourProps> = ({
                     <span
                       className={`block h-1.5 rounded-full transition-all duration-300 ${
                         isActive
-                          ? 'w-5 bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500'
+                          ? 'w-5 bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E]'
                           : 'w-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600'
                       }`}
                     />
@@ -338,7 +338,7 @@ export const SpotlightTour: React.FC<SpotlightTourProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-teal-500/20 transition-all hover:opacity-95 active:scale-[0.97] whitespace-nowrap"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:opacity-95 active:scale-[0.97] whitespace-nowrap"
             >
               <span>{isLast ? 'Selesai' : 'Lanjut'}</span>
               {!isLast && (

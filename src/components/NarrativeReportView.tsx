@@ -370,7 +370,7 @@ export const NarrativeReportView: React.FC<NarrativeReportViewProps> = ({
   return (
     <div className="space-y-4 pb-28">
       {/* 1. Header Halaman */}
-      <section className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-teal-400/10 to-emerald-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] space-y-3 dark:border-slate-800/80 dark:from-sky-950/50 dark:via-slate-900/90 dark:to-emerald-950/40">
+      <section className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-purple-400/10 to-rose-500/10 p-4 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] space-y-3 dark:border-slate-800/80 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45">
         <div className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-teal-100/80 text-teal-700 dark:bg-teal-950/80 dark:text-teal-300">
             <FileText className="h-5 w-5" aria-hidden="true" />
@@ -498,7 +498,7 @@ export const NarrativeReportView: React.FC<NarrativeReportViewProps> = ({
       {/* 3. Kartu Editor Narasi (Plain Text) */}
       <section
         data-tour="guru-rapor-narrative"
-        className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-teal-400/10 to-emerald-500/10 p-5 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] space-y-3 dark:border-slate-800/80 dark:from-sky-950/50 dark:via-slate-900/90 dark:to-emerald-950/40"
+        className="rounded-3xl border border-white/80 bg-gradient-to-br from-sky-500/10 via-purple-400/10 to-rose-500/10 p-5 backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] space-y-3 dark:border-slate-800/80 dark:from-slate-800/80 dark:via-purple-950/55 dark:to-rose-950/45"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -532,7 +532,7 @@ export const NarrativeReportView: React.FC<NarrativeReportViewProps> = ({
           type="button"
           onClick={() => setIsDraftOpen((prev) => !prev)}
           aria-expanded={isDraftOpen}
-          className="w-full py-2.5 rounded-xl bg-white border border-teal-200 text-teal-700 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-teal-50/70 transition dark:bg-slate-800/90 dark:border-teal-700/70 dark:text-teal-300 dark:hover:bg-slate-800"
+          className="w-full py-2.5 rounded-xl bg-white border border-purple-200 text-indigo-700 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-purple-50/70 transition dark:bg-slate-800/90 dark:border-purple-700/60 dark:text-purple-200 dark:hover:bg-slate-800"
         >
           {isDraftOpen ? (
             <>
@@ -572,7 +572,7 @@ export const NarrativeReportView: React.FC<NarrativeReportViewProps> = ({
           className={
             isSavedState
               ? 'w-full py-3 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-sm font-semibold flex items-center justify-center gap-2 not-italic disabled:opacity-50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/60'
-              : 'w-full py-3 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white text-sm font-semibold shadow-sm shadow-teal-200/50 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2 not-italic disabled:opacity-50 dark:shadow-none'
+              : 'w-full py-3 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white text-sm font-semibold shadow-sm shadow-purple-200/45 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2 not-italic disabled:opacity-50 dark:shadow-none'
           }
         >
           {isSavedState ? (

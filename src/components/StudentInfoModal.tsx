@@ -209,7 +209,7 @@ export const StudentInfoModal: React.FC<StudentInfoModalProps> = ({
         </div>
 
         {/* Area QR Wali Siswa */}
-        <div className="mt-3.5 rounded-2xl border border-teal-200/75 bg-gradient-to-b from-sky-50/70 via-white to-emerald-50/70 p-4 text-center dark:border-teal-500/30 dark:from-slate-800/80 dark:via-slate-900 dark:to-teal-950/35">
+        <div className="mt-3.5 rounded-2xl border border-purple-200/75 bg-gradient-to-b from-sky-50/70 via-purple-50/50 to-rose-50/65 p-4 text-center dark:border-purple-500/30 dark:from-slate-800/80 dark:via-purple-950/45 dark:to-rose-950/35">
           <div className="inline-flex items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm">
             <svg
               viewBox="0 0 21 21"

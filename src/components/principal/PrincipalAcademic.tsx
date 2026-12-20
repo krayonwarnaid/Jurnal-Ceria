@@ -276,7 +276,7 @@ export const PrincipalAcademic: React.FC = () => {
                   aria-pressed={isActive}
                   className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white shadow-xs'
+                      ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                       : 'border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -428,7 +428,7 @@ export const PrincipalAcademic: React.FC = () => {
                 <div className="mt-2.5 flex items-center gap-2.5">
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] transition-all duration-300"
                       style={{ width: `${cls.attendancePct}%` }}
                     />
                   </div>
@@ -499,7 +499,7 @@ export const PrincipalAcademic: React.FC = () => {
                     key={student.id}
                     type="button"
                     onClick={() => setDetailStudent(student)}
-                    className="w-full rounded-2xl border border-slate-100 bg-white/95 p-3 text-left transition-all hover:border-teal-200 hover:bg-teal-50/20 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/65 dark:hover:border-teal-700/60"
+                    className="w-full rounded-2xl border border-slate-100 bg-white/95 p-3 text-left transition-all hover:border-purple-200 hover:bg-purple-50/20 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/65 dark:hover:border-purple-700/60"
                   >
                     <div className="flex items-start justify-between gap-2.5">
                       <div className="flex items-start gap-2.5 min-w-0">

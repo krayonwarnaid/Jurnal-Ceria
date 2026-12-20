@@ -141,10 +141,10 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
         aria-label="Ganti Simulasi Peran"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className={`flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border bg-gradient-to-br from-sky-50 via-teal-50 to-emerald-50 text-teal-700 shadow-sm transition-all hover:from-sky-100 hover:via-teal-100 hover:to-emerald-100 active:scale-[0.95] dark:from-teal-500/20 dark:via-sky-500/15 dark:to-emerald-500/20 dark:text-teal-300 dark:hover:from-teal-500/30 dark:hover:to-emerald-500/30 ${
+        className={`flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border bg-gradient-to-br from-sky-50 via-purple-50 to-rose-50 text-indigo-600 shadow-sm transition-all hover:from-sky-100 hover:via-purple-100 hover:to-rose-100 active:scale-[0.95] dark:from-purple-500/20 dark:via-sky-500/15 dark:to-rose-500/20 dark:text-purple-200 dark:hover:from-purple-500/30 dark:hover:to-rose-500/30 ${
           isOpen
-            ? 'border-teal-400 ring-2 ring-teal-400/35 dark:border-teal-400/70 dark:ring-teal-400/30'
-            : 'border-teal-200/90 dark:border-teal-500/35'
+            ? 'border-purple-400 ring-2 ring-purple-400/35 dark:border-purple-400/70 dark:ring-purple-400/30'
+            : 'border-purple-200/80 dark:border-purple-500/35'
         }`}
       >
         <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
@@ -174,7 +174,7 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
                   onClick={() => handleSelectOption(option)}
                   className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
                     isActive
-                      ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 font-semibold'
+                      ? 'bg-purple-50 dark:bg-purple-500/15 text-indigo-700 dark:text-purple-200 font-semibold'
                       : option.available
                         ? 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/80'
                         : 'text-slate-500 hover:bg-slate-50/80 dark:text-slate-400 dark:hover:bg-slate-800/50'
@@ -183,7 +183,7 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                       isActive
-                        ? 'bg-teal-100/90 text-teal-700 dark:bg-teal-500/25 dark:text-teal-300'
+                        ? 'bg-gradient-to-br from-sky-100 via-purple-100 to-rose-100 text-indigo-700 dark:bg-purple-500/25 dark:from-purple-500/25 dark:via-purple-500/20 dark:to-rose-500/25 dark:text-purple-200'
                         : option.available
                           ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                           : 'bg-slate-100/70 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500'
@@ -199,7 +199,7 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
                     <span
                       className={`block truncate text-[10px] leading-tight mt-0.5 font-normal ${
                         isActive
-                          ? 'text-teal-600/85 dark:text-teal-300/75'
+                          ? 'text-indigo-500/85 dark:text-purple-300/75'
                           : 'text-slate-400 dark:text-slate-500'
                       }`}
                     >
@@ -209,7 +209,7 @@ export const RoleSwitcherDropdown: React.FC<RoleSwitcherDropdownProps> = ({
 
                   {isActive ? (
                     <Check
-                      className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-300"
+                      className="h-4 w-4 shrink-0 text-indigo-600 dark:text-purple-300"
                       aria-hidden="true"
                     />
                   ) : !option.available ? (

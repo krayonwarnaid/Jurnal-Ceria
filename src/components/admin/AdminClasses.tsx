@@ -474,7 +474,7 @@ export const AdminClasses: React.FC = () => {
           <button
             type="button"
             onClick={openCreateStudentModal}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Tambah Siswa</span>
@@ -719,7 +719,7 @@ export const AdminClasses: React.FC = () => {
                 onClick={() => handleSelectClassFilter(cOpt)}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                   isActive
-                    ? 'bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white shadow-xs'
+                    ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                     : 'border border-slate-200/80 bg-white/90 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
@@ -1048,7 +1048,7 @@ export const AdminClasses: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
+                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
                 >
                   Simpan Kelas
                 </button>
@@ -1275,7 +1275,7 @@ export const AdminClasses: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
+                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
                 >
                   Simpan Siswa
                 </button>
@@ -1398,7 +1398,7 @@ export const AdminClasses: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
+                  className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99]"
                 >
                   Simpan Pindah
                 </button>

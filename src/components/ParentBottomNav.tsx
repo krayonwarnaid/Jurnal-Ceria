@@ -32,7 +32,7 @@ export const ParentBottomNav: React.FC<ParentBottomNavProps> = ({
   return (
     <nav
       aria-label="Navigasi Portal Wali Murid"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/20 bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 dark:border-slate-700/70 dark:from-slate-900 dark:via-teal-950 dark:to-emerald-950 pb-[env(safe-area-inset-bottom)] shadow-lg not-italic transition-colors"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/20 bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] dark:border-purple-900/50 dark:from-slate-800 dark:via-purple-950/85 dark:to-rose-950/75 pb-[env(safe-area-inset-bottom)] shadow-lg not-italic transition-colors"
     >
       <div className="mx-auto max-w-5xl px-1.5 sm:px-4">
         <div className="relative grid h-16 grid-cols-5 items-center gap-0.5 sm:gap-1">

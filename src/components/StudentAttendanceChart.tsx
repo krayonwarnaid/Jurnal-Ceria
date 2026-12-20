@@ -307,7 +307,7 @@ export const StudentAttendanceChart: React.FC<StudentAttendanceChartProps> = ({
               aria-pressed={isActive}
               className={`min-h-[34px] rounded-xl text-xs font-semibold transition-all duration-200 ease-out ${
                 isActive
-                  ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                  ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-purple-200'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >

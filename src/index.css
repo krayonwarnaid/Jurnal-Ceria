@@ -10,7 +10,8 @@
   html,
   body {
     overflow-x: clip;
-    background: linear-gradient(to bottom right, rgba(224, 242, 254, 0.8), #ffffff, rgba(236, 253, 245, 0.7));
+    background-color: #fff8fa;
+    background-image: linear-gradient(to bottom right, rgba(255, 241, 242, 0.6), rgba(250, 245, 255, 0.45), rgba(240, 249, 255, 0.55));
     background-attachment: fixed;
     min-height: 100vh;
     color: #0f172a;
@@ -18,7 +19,8 @@
 
   html.dark,
   html.dark body {
-    background: linear-gradient(to bottom right, #09111f, #0f172a, #081c1a);
+    background-color: #0f172a;
+    background-image: linear-gradient(to bottom right, #0f172a, #171229, #1f1320);
     background-attachment: fixed;
     color: #f1f5f9;
   }

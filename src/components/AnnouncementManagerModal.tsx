@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Megaphone, Pencil, Trash2, X } from 'lucide-react';
+import { Lock, Megaphone, Pencil, Trash2, Users, X } from 'lucide-react';
 import { AnnouncementCategory, SchoolAnnouncement } from '../types/journal';
+import {
+  canTeacherModifyAnnouncement,
+  filterAnnouncementsForTeacher,
+  getAnnouncementTargetBadgeLabel,
+} from '../utils/announcements';
 
 interface AnnouncementManagerModalProps {
   isOpen: boolean;
@@ -150,7 +155,13 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
 
   const isEditing = editingId !== null;
 
+  const visibleAnnouncements = filterAnnouncementsForTeacher(
+    announcements,
+    className
+  );
+
   const handleStartEdit = (item: SchoolAnnouncement) => {
+    if (!canTeacherModifyAnnouncement(item, className)) return;
     setEditingId(item.id);
     setTitle(item.title);
     setCategory(item.category);
@@ -176,6 +187,11 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
       ? announcements.find((a) => a.id === editingId)
       : undefined;
 
+    if (existing && !canTeacherModifyAnnouncement(existing, className)) {
+      setFormError('Anda tidak memiliki izin mengubah pengumuman ini.');
+      return;
+    }
+
     const payload: SchoolAnnouncement = {
       id: existing ? existing.id : `ann-${Date.now()}`,
       title: trimmedTitle,
@@ -184,6 +200,10 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
       date: existing ? existing.date : todayDate,
       eventDate: existing?.eventDate,
       category,
+      targetScope: 'class',
+      targetClass: className,
+      targetAudience: 'parent',
+      authorRole: 'guru',
       sender: existing ? existing.sender : teacherName || `Wali Kelas ${className}`,
       isPinned: category === 'penting' ? true : existing?.isPinned,
     };
@@ -216,7 +236,7 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
         {/* Header Modal */}
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 pt-5 pb-3.5 dark:border-slate-800">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 via-teal-500 to-emerald-500 text-white shadow-sm">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-sm">
               <Megaphone className="h-4.5 w-4.5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -251,11 +271,16 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
           <form
             data-tour="guru-announcement-form"
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-teal-200/70 bg-gradient-to-br from-sky-50/70 via-white to-emerald-50/70 p-3.5 space-y-3 dark:border-slate-700/80 dark:from-slate-800/80 dark:via-slate-800/60 dark:to-teal-950/30"
+            className="rounded-2xl border border-purple-200/70 bg-gradient-to-br from-sky-50/70 via-purple-50/50 to-rose-50/65 p-3.5 space-y-3 dark:border-slate-700/80 dark:from-slate-800/80 dark:via-purple-950/45 dark:to-rose-950/35"
           >
             <p className="text-xs font-bold text-teal-800 dark:text-teal-300">
               {isEditing ? 'Edit Pengumuman' : 'Buat Pengumuman Baru'}
             </p>
+
+            <div className="flex items-center gap-2 rounded-xl border border-teal-200/80 bg-teal-50/80 px-3 py-2 text-[11px] font-semibold text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-200">
+              <Users className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-300" aria-hidden="true" />
+              <span>Terkirim khusus ke: Wali Murid {className}</span>
+            </div>
 
             <div>
               <label
@@ -340,7 +365,7 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
                   ref={submitBtnRef}
                   data-tour="guru-announcement-submit"
                   type="submit"
-                  className="min-h-[40px] w-full rounded-xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-3 py-2 text-xs font-bold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
+                  className="min-h-[40px] w-full rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-3 py-2 text-xs font-bold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
                 >
                   Simpan Perubahan
                 </button>
@@ -350,7 +375,7 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
                 ref={submitBtnRef}
                 data-tour="guru-announcement-submit"
                 type="submit"
-                className="min-h-[42px] w-full rounded-xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
+                className="min-h-[42px] w-full rounded-xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
               >
                 Publikasikan Pengumuman
               </button>
@@ -368,11 +393,11 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
                 Pengumuman Aktif
               </h4>
               <span className="text-[11px] font-semibold text-slate-500 tabular-nums dark:text-slate-400">
-                {announcements.length} Item
+                {visibleAnnouncements.length} Item
               </span>
             </div>
 
-            {announcements.length === 0 ? (
+            {visibleAnnouncements.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-center dark:border-slate-700 dark:bg-slate-800/40">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Belum ada pengumuman untuk {className}.
@@ -380,9 +405,11 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
               </div>
             ) : (
               <div className="space-y-2">
-                {announcements.map((item) => {
+                {visibleAnnouncements.map((item) => {
                   const meta = getCategoryMeta(item.category);
                   const isBeingEdited = editingId === item.id;
+                  const canModify = canTeacherModifyAnnouncement(item, className);
+                  const targetLabel = getAnnouncementTargetBadgeLabel(item, true);
 
                   return (
                     <article
@@ -396,6 +423,9 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center rounded-full border border-teal-200/80 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700 dark:border-teal-800/60 dark:bg-teal-950/60 dark:text-teal-300">
+                              {targetLabel}
+                            </span>
                             <span
                               className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}
                             >
@@ -413,29 +443,38 @@ export const AnnouncementManagerModal: React.FC<AnnouncementManagerModalProps> =
                           </p>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleStartEdit(item)}
-                            title={`Edit ${item.title}`}
-                            aria-label={`Edit ${item.title}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-600 transition-colors hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 active:scale-95 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-teal-950/60 dark:hover:text-teal-300"
+                        {canModify ? (
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleStartEdit(item)}
+                              title={`Edit ${item.title}`}
+                              aria-label={`Edit ${item.title}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-600 transition-colors hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 active:scale-95 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-teal-950/60 dark:hover:text-teal-300"
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (editingId === item.id) resetForm();
+                                onDelete(item.id);
+                              }}
+                              title={`Hapus ${item.title}`}
+                              aria-label={`Hapus ${item.title}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50/80 text-rose-600 transition-colors hover:bg-rose-100 active:scale-95 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span
+                            title="Pengumuman dari Kepala Sekolah / Admin"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400"
                           >
-                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (editingId === item.id) resetForm();
-                              onDelete(item.id);
-                            }}
-                            title={`Hapus ${item.title}`}
-                            aria-label={`Hapus ${item.title}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50/80 text-rose-600 transition-colors hover:bg-rose-100 active:scale-95 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
+                            <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          </span>
+                        )}
                       </div>
                     </article>
                   );

@@ -43,6 +43,10 @@ import {
   parseStudentsFromStorage,
   safeWriteStorageJson,
 } from '../utils/safeStorage';
+import {
+  normalizeAnnouncement,
+  resolveActiveTeacherClass,
+} from '../utils/announcements';
 
 export const STUDENTS_STORAGE_KEY = 'jurnal_ceria_students_v1';
 export const PROFILE_STORAGE_KEY = 'jurnal_ceria_profile_v1';
@@ -86,6 +90,7 @@ export type StudentDailyUpdate = Pick<
 interface JournalDataContextValue {
   students: StudentRecord[];
   classOptions: string[];
+  activeTeacherClass: string;
   feePayments: FeePaymentRecord[];
   savingsTransactions: SavingsTransaction[];
   schoolProfile: SchoolProfileConfig;
@@ -410,6 +415,11 @@ export const JournalDataProvider: React.FC<{ children: React.ReactNode }> = ({
     }
     return Array.from(merged);
   }, [managedClasses, students]);
+
+  const activeTeacherClass = useMemo(
+    () => resolveActiveTeacherClass(schoolProfile.className, classOptions),
+    [schoolProfile.className, classOptions]
+  );
 
   const addStudent = useCallback((payload: StudentFormPayload): StudentRecord => {
     const cleanFullName = payload.fullName.trim();
@@ -738,11 +748,14 @@ export const JournalDataProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const saveAnnouncement = useCallback(
     (item: SchoolAnnouncement, isNew: boolean) => {
+      const normalizedItem = normalizeAnnouncement(item);
       setAnnouncements((prev) => {
         const safePrev = Array.isArray(prev) ? prev : [];
         const next = isNew
-          ? [item, ...safePrev]
-          : safePrev.map((existing) => (existing.id === item.id ? item : existing));
+          ? [normalizedItem, ...safePrev]
+          : safePrev.map((existing) =>
+              existing.id === normalizedItem.id ? normalizedItem : existing
+            );
         safeWriteStorageJson(ANNOUNCEMENTS_STORAGE_KEY, next);
         return next;
       });
@@ -1261,6 +1274,7 @@ export const JournalDataProvider: React.FC<{ children: React.ReactNode }> = ({
     () => ({
       students,
       classOptions,
+      activeTeacherClass,
       feePayments,
       savingsTransactions,
       schoolProfile,
@@ -1297,6 +1311,7 @@ export const JournalDataProvider: React.FC<{ children: React.ReactNode }> = ({
     [
       students,
       classOptions,
+      activeTeacherClass,
       feePayments,
       savingsTransactions,
       schoolProfile,

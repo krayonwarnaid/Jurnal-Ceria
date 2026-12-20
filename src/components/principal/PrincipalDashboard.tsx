@@ -293,7 +293,7 @@ export const PrincipalDashboard: React.FC = () => {
         aria-label="Ringkasan Eksekutif Kepala Sekolah"
         className="space-y-3"
       >
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 p-4 sm:p-5 text-white shadow-md shadow-teal-500/20 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 dark:shadow-none">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] p-4 sm:p-5 text-white shadow-md shadow-purple-500/20 dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 dark:shadow-none">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/15 blur-2xl"
@@ -336,7 +336,7 @@ export const PrincipalDashboard: React.FC = () => {
                 aria-pressed={isActive}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                   isActive
-                    ? 'bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white shadow-xs'
+                    ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                     : 'border border-slate-200/80 bg-white/90 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >

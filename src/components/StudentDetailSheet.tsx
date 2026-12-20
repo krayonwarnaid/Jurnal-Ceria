@@ -524,7 +524,7 @@ export const StudentDetailSheet: React.FC<StudentDetailSheetProps> = ({
             <button
               type="button"
               onClick={handleApply}
-              className="flex-1 min-h-[48px] items-center justify-center rounded-2xl border border-teal-600/50 bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-3 text-sm sm:text-base font-semibold text-white shadow-sm shadow-teal-200/60 transition-all hover:opacity-95 active:translate-y-[1px] dark:border-teal-500/40 dark:shadow-none"
+              className="flex-1 min-h-[48px] items-center justify-center rounded-2xl border border-teal-600/50 bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-3 text-sm sm:text-base font-semibold text-white shadow-sm shadow-purple-200/55 transition-all hover:opacity-95 active:translate-y-[1px] dark:border-teal-500/40 dark:shadow-none"
             >
               Terapkan untuk {student.name}
             </button>

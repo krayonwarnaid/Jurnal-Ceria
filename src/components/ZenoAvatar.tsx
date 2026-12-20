@@ -19,7 +19,7 @@ export const ZenoAvatar: React.FC<ZenoAvatarProps> = ({
 
   const wrapperClass =
     variant === 'badge'
-      ? `relative shrink-0 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-sky-100 via-teal-50 to-emerald-100 p-1 shadow-md shadow-teal-500/20 dark:border-teal-400/60 dark:from-sky-900 dark:via-teal-900 dark:to-emerald-900`
+      ? `relative shrink-0 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-sky-100 via-purple-50 to-rose-100 p-1 shadow-md shadow-purple-500/20 dark:border-purple-400/55 dark:from-slate-800 dark:via-purple-900/80 dark:to-rose-900/70`
       : `relative shrink-0 flex items-center justify-center drop-shadow-[0_6px_12px_rgba(13,148,136,0.28)]`;
 
   return (

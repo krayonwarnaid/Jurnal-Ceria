@@ -31,7 +31,13 @@ export interface StudentRecord {
   isSimulatedAudio?: boolean;
 }
 
-export type AppTab = 'beranda' | 'kegiatan' | 'rekap' | 'rapor' | 'profil';
+export type AppTab =
+  | 'beranda'
+  | 'kegiatan'
+  | 'rekap'
+  | 'rapor'
+  | 'pengumuman'
+  | 'profil';
 
 export type TeacherRole = 'Wali Kelas' | 'Guru Pendamping' | 'Guru Pengajar';
 
@@ -151,6 +157,10 @@ export type AnnouncementCategory =
 
 export type AnnouncementTargetAudience = 'all' | 'parent' | 'teacher';
 
+export type AnnouncementTargetScope = 'all' | 'teachers' | 'parents' | 'class';
+
+export type AnnouncementAuthorRole = 'kepsek' | 'admin' | 'guru';
+
 export interface SchoolAnnouncement {
   id: string;
   title: string;
@@ -160,6 +170,9 @@ export interface SchoolAnnouncement {
   eventDate?: string;
   category: AnnouncementCategory;
   targetAudience?: AnnouncementTargetAudience;
+  targetScope?: AnnouncementTargetScope;
+  targetClass?: string;
+  authorRole?: AnnouncementAuthorRole;
   sender: string;
   isPinned?: boolean;
 }

@@ -7,13 +7,13 @@ import {
   LayoutGrid,
   List,
   Lock,
-  Megaphone,
   MessageCircle,
   Moon,
   Search,
   Send,
   Sun,
   User,
+  UserCog,
   X,
 } from 'lucide-react';
 import { ActivityView } from './components/ActivityView';
@@ -45,6 +45,7 @@ import { NarrativeReportView } from './components/NarrativeReportView';
 import { StudentCard } from './components/StudentCard';
 import { StudentDetailSheet } from './components/StudentDetailSheet';
 import { StudentInfoModal } from './components/StudentInfoModal';
+import { TeacherAnnouncements } from './components/TeacherAnnouncements';
 import { TreasurerBottomNav } from './components/TreasurerBottomNav';
 import {
   TreasurerBerandaView,
@@ -54,7 +55,7 @@ import {
   TreasurerTabunganView,
 } from './components/TreasurerPortalTabs';
 import { UndoToast } from './components/UndoToast';
-import { StudentFormPayload, useJournalData } from './context/JournalDataContext';
+import { useJournalData } from './context/JournalDataContext';
 import { TourGuide, TourStep } from './data/tourGuides';
 import { TEACHER_WHATSAPP_NUMBER } from './data/parentPortalData';
 import { INITIAL_SUBMITTED_REPORTS } from './data/reportHistory';
@@ -87,14 +88,12 @@ export default function App() {
   const {
     students,
     classOptions,
+    activeTeacherClass,
     feePayments,
     savingsTransactions,
     schoolProfile,
     parentAccount,
     announcements,
-    addStudent,
-    updateStudent,
-    deleteStudent,
     updateStudentDailyStatus,
     restoreStudentSnapshot,
     markFeePaid,
@@ -154,7 +153,6 @@ export default function App() {
   const [rekapChartGranularity, setRekapChartGranularity] = useState<'daily' | 'weekly'>('daily');
   const [rekapTourResetCount, setRekapTourResetCount] = useState(0);
   const [raporTourResetCount, setRaporTourResetCount] = useState(0);
-  const [kelasTourResetCount, setKelasTourResetCount] = useState(0);
   const [announcementTourResetCount, setAnnouncementTourResetCount] = useState(0);
   const [administrasiTourResetCount, setAdministrasiTourResetCount] = useState(0);
   const [pinModalTarget, setPinModalTarget] = useState<'guru' | 'ibu' | null>(null);
@@ -233,7 +231,7 @@ export default function App() {
     } catch {}
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDarkMode ? '#0f172a' : '#0d9488');
+      metaTheme.setAttribute('content', isDarkMode ? '#1e1b2e' : '#9B8AD6');
     }
   }, [isDarkMode]);
 
@@ -252,22 +250,63 @@ export default function App() {
 
   const todayDate = useMemo(() => formatDateDDMMYYYY(new Date()), []);
 
+  const teacherClassStudents = useMemo(() => {
+    const classKey = activeTeacherClass.trim().toLowerCase();
+    return students.filter(
+      (s) =>
+        (s.className || 'Kel. Bintang Kejora').trim().toLowerCase() === classKey
+    );
+  }, [students, activeTeacherClass]);
+
+  const teacherClassStudentIds = useMemo(
+    () => new Set(teacherClassStudents.map((s) => s.id)),
+    [teacherClassStudents]
+  );
+
+  const teacherClassReports = useMemo(() => {
+    const classKey = activeTeacherClass.trim().toLowerCase();
+    return submittedReports.map((rep) => {
+      const safeStudents = Array.isArray(rep.students) ? rep.students : [];
+      const scopedStudents = safeStudents.filter((st) => {
+        if (st.className && st.className.trim()) {
+          return st.className.trim().toLowerCase() === classKey;
+        }
+        return teacherClassStudentIds.has(st.id);
+      });
+      let good = 0;
+      let note = 0;
+      let absent = 0;
+      for (const st of scopedStudents) {
+        if (st.status === 'good') good += 1;
+        else if (st.status === 'note') note += 1;
+        else absent += 1;
+      }
+      return {
+        ...rep,
+        students: scopedStudents,
+        goodCount: good,
+        noteCount: note,
+        absentCount: absent,
+      };
+    });
+  }, [submittedReports, activeTeacherClass, teacherClassStudentIds]);
+
   const selectedStudent = useMemo(
-    () => students.find((s) => s.id === selectedStudentId) ?? null,
-    [students, selectedStudentId]
+    () => teacherClassStudents.find((s) => s.id === selectedStudentId) ?? null,
+    [teacherClassStudents, selectedStudentId]
   );
 
   const counts = useMemo(() => {
     let good = 0;
     let note = 0;
     let absent = 0;
-    for (const s of students) {
+    for (const s of teacherClassStudents) {
       if (s.status === 'good') good += 1;
       else if (s.status === 'note') note += 1;
       else absent += 1;
     }
     return { good, note, absent };
-  }, [students]);
+  }, [teacherClassStudents]);
 
   const bimaStudent = useMemo(
     () => students.find((s) => s.id === 's2') ?? students[1] ?? students[0],
@@ -292,13 +331,13 @@ export default function App() {
 
   const filteredStudents = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return students;
-    return students.filter(
+    if (!query) return teacherClassStudents;
+    return teacherClassStudents.filter(
       (s) =>
         s.fullName.toLowerCase().includes(query) ||
         s.name.toLowerCase().includes(query)
     );
-  }, [students, searchQuery]);
+  }, [teacherClassStudents, searchQuery]);
 
   const totalFiltered = filteredStudents.length;
   const totalPages = Math.max(1, Math.ceil(totalFiltered / itemsPerPage));
@@ -432,31 +471,6 @@ export default function App() {
     showUndoToast(`Tersimpan untuk ${previousStudent.name}`, () => {
       restoreStudentSnapshot(previousStudent);
     });
-  };
-
-  const handleAddStudentFromClass = (payload: StudentFormPayload) => {
-    const created = addStudent(payload);
-    showNoticeToast(`✓ Siswa ${created.fullName} berhasil ditambahkan`);
-  };
-
-  const handleUpdateStudentFromClass = (
-    studentId: string,
-    payload: StudentFormPayload
-  ) => {
-    updateStudent(studentId, payload);
-    showNoticeToast(`✓ Data siswa ${payload.fullName} diperbarui`);
-  };
-
-  const handleDeleteStudentFromClass = (studentId: string) => {
-    const target = students.find((s) => s.id === studentId);
-    const removed = deleteStudent(studentId);
-    if (removed) {
-      if (selectedStudentId === studentId) setSelectedStudentId(null);
-      if (selectedStudentInfo?.id === studentId) setSelectedStudentInfo(null);
-      showNoticeToast(`✓ Siswa ${target?.fullName ?? ''} dihapus dari kelas`);
-    } else {
-      showNoticeToast('Minimal harus menyisakan 1 siswa aktif di kelas');
-    }
   };
 
   const handleSaveScheduleItem = (item: ScheduleItem, isNew: boolean) => {
@@ -724,7 +738,7 @@ export default function App() {
       includeHomeActivity: homeActivity.includeHomeActivity,
       homeActivityTitle: homeActivity.homeActivityTitle,
       homeActivityDesc: homeActivity.homeActivityDesc,
-      students: students.map((s) => ({ ...s, tags: [...s.tags] })),
+      students: teacherClassStudents.map((s) => ({ ...s, tags: [...s.tags] })),
     };
 
     setSubmittedReports((prev) => [
@@ -756,12 +770,12 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-dvh w-full overflow-x-clip bg-gradient-to-br from-sky-50/80 via-white to-emerald-50/70 text-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/40 dark:text-slate-100 transition-colors duration-200">
+    <div className="relative min-h-dvh w-full overflow-x-clip bg-gradient-to-b from-rose-50/45 via-purple-50/25 to-sky-50/35 text-slate-900 dark:from-slate-950 dark:via-purple-950/25 dark:to-rose-950/20 dark:text-slate-100 transition-colors duration-200">
       <ChildDoodleBackdrop />
       <OfflineIndicator />
 
       {/* Sticky Top Header */}
-      <header className="print:hidden sticky top-0 z-50 w-full border-b border-teal-100/80 bg-gradient-to-r from-sky-50/95 via-teal-50/90 to-emerald-50/95 backdrop-blur-md not-italic dark:border-slate-800/90 dark:from-slate-900/95 dark:via-slate-900/95 dark:to-teal-950/90 transition-colors duration-200">
+      <header className="print:hidden sticky top-0 z-50 w-full border-b border-rose-100/80 bg-gradient-to-r from-white/95 via-rose-50/50 to-purple-50/50 backdrop-blur-md not-italic dark:border-purple-900/50 dark:from-slate-900/95 dark:via-purple-950/60 dark:to-rose-950/50 transition-colors duration-200">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-2.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <img
@@ -769,18 +783,20 @@ export default function App() {
               alt="Logo Jurnal Ceria"
               className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 object-contain"
             />
-            <div className="shrink-0">
+            <div className="min-w-0">
               <h1 className="whitespace-nowrap text-sm sm:text-base md:text-lg font-bold tracking-tight text-slate-900 leading-none dark:text-slate-100">
                 JURNAL CERIA
               </h1>
-              <p className="whitespace-nowrap text-[10px] sm:text-xs font-semibold text-sky-700 tabular-nums leading-tight mt-0.5 dark:text-teal-300">
+              <p className="truncate max-w-[175px] sm:max-w-none text-[10px] sm:text-xs font-semibold text-indigo-500 tabular-nums leading-tight mt-0.5 dark:text-rose-300">
                 {viewMode === 'bendahara'
                   ? 'Portal Bendahara'
                   : viewMode === 'kepsek'
                     ? 'Portal Kepala Sekolah'
                     : viewMode === 'admin'
                       ? 'Portal Admin Utama'
-                      : schoolProfile.schoolName}
+                      : viewMode === 'guru'
+                        ? 'Portal Guru'
+                        : schoolProfile.schoolName}
               </p>
             </div>
           </div>
@@ -791,13 +807,21 @@ export default function App() {
             {viewMode === 'guru' && (
               <button
                 type="button"
-                data-tour="guru-announcement-btn"
-                onClick={() => setIsAnnouncementModalOpen(true)}
-                aria-label="Kelola Pengumuman Kelas"
-                title="Kelola Pengumuman Kelas"
-                className="flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border border-teal-200/90 bg-gradient-to-br from-sky-50 via-teal-50 to-emerald-50 text-teal-700 shadow-sm transition-all hover:from-sky-100 hover:via-teal-100 hover:to-emerald-100 active:scale-[0.95] dark:border-teal-500/35 dark:from-teal-500/20 dark:via-sky-500/15 dark:to-emerald-500/20 dark:text-teal-300 dark:hover:from-teal-500/30 dark:hover:to-emerald-500/30"
+                onClick={() => {
+                  if (activeTab !== 'profil' && window.scrollY > 40) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                  setActiveTab('profil');
+                }}
+                aria-label="Profil Kelas & Guru"
+                title="Profil Kelas & Guru"
+                className={`flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border shadow-sm transition-all active:scale-[0.95] ${
+                  activeTab === 'profil'
+                    ? 'border-purple-400 bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white dark:border-purple-400/70'
+                    : 'border-purple-200/80 bg-gradient-to-br from-sky-50 via-purple-50 to-rose-50 text-indigo-600 hover:from-sky-100 hover:via-purple-100 hover:to-rose-100 dark:border-purple-500/35 dark:from-purple-500/20 dark:via-sky-500/15 dark:to-rose-500/20 dark:text-purple-200 dark:hover:from-purple-500/30 dark:hover:to-rose-500/30'
+                }`}
               >
-                <Megaphone className="h-4 w-4" aria-hidden="true" />
+                <UserCog className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
 
@@ -806,7 +830,7 @@ export default function App() {
               onClick={() => setIsHelpOpen(true)}
               aria-label="Bantuan"
               title="Pusat Bantuan & Tutorial"
-              className="flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border border-sky-200/90 bg-white/95 text-sky-700 shadow-sm transition-all hover:bg-sky-50 hover:text-teal-700 active:scale-[0.95] dark:border-sky-500/35 dark:bg-slate-800/90 dark:text-sky-300 dark:hover:bg-slate-800 dark:hover:text-teal-300"
+              className="flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border border-purple-200/80 bg-white/95 text-indigo-600 shadow-sm transition-all hover:bg-purple-50 hover:text-rose-500 active:scale-[0.95] dark:border-purple-500/35 dark:bg-slate-800/90 dark:text-purple-200 dark:hover:bg-slate-800 dark:hover:text-rose-300"
             >
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -817,7 +841,7 @@ export default function App() {
               aria-pressed={isDarkMode}
               aria-label={isDarkMode ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
               title={isDarkMode ? 'Mode Terang' : 'Mode Gelap'}
-              className="flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-xl border border-teal-100/80 bg-white/90 text-slate-700 transition-colors hover:bg-white active:scale-[0.96] dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-amber-300 dark:hover:bg-slate-800"
+              className="flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-xl border border-rose-100/90 bg-white/90 text-slate-700 transition-colors hover:bg-white active:scale-[0.96] dark:border-purple-900/50 dark:bg-slate-800/90 dark:text-amber-300 dark:hover:bg-slate-800"
             >
               {isDarkMode ? (
                 <Sun className="h-4 w-4" aria-hidden="true" />
@@ -844,7 +868,7 @@ export default function App() {
                 onClick={() => setIsParentAccountModalOpen(true)}
                 aria-label="Pengaturan Akun Wali Murid"
                 title="Profil Wali Murid"
-                className="flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border border-teal-200/80 bg-white/95 text-teal-700 shadow-sm transition-all hover:bg-teal-50 active:scale-[0.95] dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-teal-300 dark:hover:bg-slate-800"
+                className="flex h-8 w-8 sm:h-[36px] sm:w-[36px] shrink-0 items-center justify-center rounded-full border border-purple-200/80 bg-white/95 text-indigo-600 shadow-sm transition-all hover:bg-rose-50 active:scale-[0.95] dark:border-purple-500/35 dark:bg-slate-800/90 dark:text-purple-200 dark:hover:bg-slate-800"
               >
                 <User className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -937,7 +961,7 @@ export default function App() {
                     onClick={() => setSelectedBendaharaClass(cOpt)}
                     className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                       active
-                        ? 'bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 text-white shadow-xs'
+                        ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                         : 'border border-slate-200/80 bg-white/90 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
@@ -1041,11 +1065,61 @@ export default function App() {
           <div key={activeTab} className="animate-tab-enter">
             {activeTab === 'beranda' && (
               <div className="space-y-4">
+                {/* Identitas Sekolah, Kelas & Wali Kelas */}
+                <div className="relative w-full px-1 space-y-0.5 not-italic">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 110 28"
+                    fill="none"
+                    className="pointer-events-none absolute -top-0.5 right-0 z-0 h-7 w-28 select-none opacity-30 dark:opacity-20"
+                  >
+                    <path
+                      d="M16 14 Q28 7 40 14 T64 14"
+                      stroke="#0EA5E9"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M84 5 L86 10 L91.5 10.5 L87.5 14 L88.5 19.5 L84 16.5 L79.5 19.5 L80.5 14 L76.5 10.5 L82 10 Z"
+                      stroke="#F59E0B"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle cx="70" cy="8" r="1.6" fill="#9B8AD6" />
+                    <circle cx="101" cy="18" r="1.6" fill="#FB7185" />
+                  </svg>
+                  <div className="relative z-10 w-full text-sm font-bold whitespace-nowrap truncate text-slate-800 dark:text-slate-100">
+                    {schoolProfile.schoolName || 'TK. HARAPAN BUNDA'} • {activeTeacherClass}
+                  </div>
+                  {schoolProfile.teachers.filter((t) => t.name.trim()).length > 0 && (
+                    <div className="relative z-10 flex w-full items-center gap-2 overflow-x-auto whitespace-nowrap no-scrollbar text-xs pb-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                      {schoolProfile.teachers
+                        .filter((t) => t.name.trim())
+                        .map((teacher, idx) => (
+                          <Fragment key={teacher.id}>
+                            {idx > 0 && (
+                              <span
+                                aria-hidden="true"
+                                className="shrink-0 text-slate-400 dark:text-slate-500"
+                              >
+                                |
+                              </span>
+                            )}
+                            <span className="shrink-0 font-medium text-indigo-500 dark:text-purple-300">
+                              {teacher.role}: {teacher.name.trim()}
+                            </span>
+                          </Fragment>
+                        ))}
+                    </div>
+                  )}
+                </div>
+
                 {/* Soft Info Banner + Primary Action + Summary Numbers */}
                 <section
                   data-tour="guru-hero-card"
                   aria-label="Ringkasan Kelas Hari Ini"
-                  className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 via-teal-500 to-emerald-500 dark:from-sky-900 dark:via-teal-800 dark:to-emerald-800 p-4 text-white shadow-md shadow-teal-500/20 dark:shadow-none not-italic"
+                  className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] dark:from-slate-800 dark:via-purple-950/75 dark:to-rose-950/65 p-4 text-white shadow-md shadow-purple-500/20 dark:shadow-none not-italic"
                 >
                   <div
                     aria-hidden="true"
@@ -1082,12 +1156,12 @@ export default function App() {
                       onClick={() => setIsConfirmOpen(true)}
                       className={`mt-3 mb-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold shadow-sm not-italic transition active:scale-[0.99] ${
                         isSubmittedToday
-                          ? 'bg-white/90 text-emerald-800 hover:bg-white'
-                          : 'bg-white text-teal-700 hover:bg-teal-50'
+                          ? 'bg-white/95 text-emerald-700 hover:bg-white'
+                          : 'bg-white text-indigo-700 hover:bg-rose-50'
                       }`}
                     >
                       {!isSubmittedToday && (
-                        <Send className="h-4 w-4 shrink-0 text-teal-600" aria-hidden="true" />
+                        <Send className="h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
                       )}
                       <span className="whitespace-nowrap">{getPrimaryActionLabel()}</span>
                     </button>
@@ -1155,40 +1229,42 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* Info Kelas & Daftar Guru */}
-                <div className="relative mt-3 mb-2 px-1 space-y-1 not-italic">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 110 28"
-                    fill="none"
-                    className="pointer-events-none absolute -top-1 right-0 z-0 h-7 w-28 select-none opacity-30 dark:opacity-20"
-                  >
-                    <path
-                      d="M16 14 Q28 7 40 14 T64 14"
-                      stroke="#0EA5E9"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M84 5 L86 10 L91.5 10.5 L87.5 14 L88.5 19.5 L84 16.5 L79.5 19.5 L80.5 14 L76.5 10.5 L82 10 Z"
-                      stroke="#F59E0B"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="70" cy="8" r="1.6" fill="#14B8A6" />
-                    <circle cx="101" cy="18" r="1.6" fill="#FB7185" />
-                  </svg>
-                  <div className="relative z-10 flex items-center justify-between gap-2">
-                    <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      {schoolProfile.className}
+                {/* Search Bar & Toggle Tampilan List/Grid */}
+                <section aria-label="Pencarian dan Tampilan Siswa">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      data-tour="guru-student-search"
+                      className="relative flex flex-1 min-w-0 items-center"
+                    >
+                      <Search
+                        className="pointer-events-none absolute left-3.5 z-10 h-5 w-5 text-slate-400 dark:text-slate-500"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => handleSearchChange(e.target.value)}
+                        placeholder="Cari nama siswa..."
+                        aria-label="Cari nama siswa"
+                        className="min-h-[44px] w-full rounded-2xl border border-rose-100/90 bg-white/85 pl-11 pr-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 backdrop-blur-md shadow-[0_2px_10px_rgba(15,23,42,0.03)] focus:border-purple-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-purple-900/50 dark:bg-slate-900/85 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-slate-900 dark:focus:ring-purple-500/20"
+                      />
+                      {searchQuery.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleSearchChange('')}
+                          aria-label="Hapus pencarian"
+                          className="absolute right-1.5 z-10 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
 
                     <div
                       role="group"
                       data-tour="guru-student-view-toggle"
                       aria-label="Ubah tampilan daftar siswa"
-                      className="inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-teal-200/80 bg-white/85 p-0.5 dark:border-slate-700/80 dark:bg-slate-800/85"
+                      className="inline-flex h-[44px] shrink-0 items-center gap-0.5 rounded-2xl border border-purple-200/80 bg-white/85 p-1 backdrop-blur-md shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:border-purple-900/50 dark:bg-slate-800/85"
                     >
                       <button
                         type="button"
@@ -1196,13 +1272,13 @@ export default function App() {
                         aria-pressed={studentViewMode === 'list'}
                         aria-label="Tampilan Baris"
                         title="Tampilan Baris"
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all ${
+                        className={`flex h-[34px] w-[34px] items-center justify-center rounded-xl transition-all ${
                           studentViewMode === 'list'
-                            ? 'bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white shadow-xs'
+                            ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                             : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                         }`}
                       >
-                        <List className="h-3.5 w-3.5" aria-hidden="true" />
+                        <List className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -1210,69 +1286,20 @@ export default function App() {
                         aria-pressed={studentViewMode === 'grid'}
                         aria-label="Tampilan Grid 2x2"
                         title="Tampilan Grid 2x2"
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all ${
+                        className={`flex h-[34px] w-[34px] items-center justify-center rounded-xl transition-all ${
                           studentViewMode === 'grid'
-                            ? 'bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white shadow-xs'
+                            ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                             : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                         }`}
                       >
-                        <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                        <LayoutGrid className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
-                  </div>
-                  {schoolProfile.teachers.filter((t) => t.name.trim()).length > 0 && (
-                    <div className="relative z-10 flex items-center gap-2 overflow-x-auto whitespace-nowrap no-scrollbar text-xs pb-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                      {schoolProfile.teachers
-                        .filter((t) => t.name.trim())
-                        .map((teacher, idx) => (
-                          <Fragment key={teacher.id}>
-                            {idx > 0 && (
-                              <span
-                                aria-hidden="true"
-                                className="shrink-0 text-slate-400 dark:text-slate-500"
-                              >
-                                |
-                              </span>
-                            )}
-                            <span className="shrink-0 font-medium text-teal-700/90 dark:text-teal-300/90">
-                              {teacher.role}: {teacher.name.trim()}
-                            </span>
-                          </Fragment>
-                        ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Search Bar */}
-                <section data-tour="guru-student-search" aria-label="Pencarian Siswa">
-                  <div className="relative flex items-center">
-                    <Search
-                      className="pointer-events-none absolute left-3.5 z-10 h-5 w-5 text-slate-400 dark:text-slate-500"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => handleSearchChange(e.target.value)}
-                      placeholder="Cari nama siswa..."
-                      aria-label="Cari nama siswa"
-                      className="min-h-[44px] w-full rounded-2xl border border-amber-200/60 bg-white/85 pl-11 pr-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 backdrop-blur-md shadow-[0_2px_10px_rgba(15,23,42,0.03)] focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-200 dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-400 dark:focus:bg-slate-900 dark:focus:ring-teal-500/20"
-                    />
-                    {searchQuery.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => handleSearchChange('')}
-                        aria-label="Hapus pencarian"
-                        className="absolute right-1.5 z-10 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                      >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    )}
                   </div>
                 </section>
 
                 {/* Student Single-Column Compact List */}
-                <section aria-label={`Daftar Siswa ${schoolProfile.className}`} className="space-y-3">
+                <section aria-label={`Daftar Siswa ${activeTeacherClass}`} className="space-y-3">
                   {totalFiltered === 0 ? (
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-white/75 bg-white/75 px-5 py-8 text-center backdrop-blur-md shadow-[0_4px_20px_rgba(15,23,42,0.03)] dark:border-slate-800 dark:bg-slate-900/80">
                       <Search className="h-7 w-7 text-slate-400 dark:text-slate-500" aria-hidden="true" />
@@ -1285,7 +1312,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleSearchChange('')}
-                        className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-slate-800 active:scale-[0.98] dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+                        className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-slate-800 active:scale-[0.98] dark:bg-purple-400 dark:text-slate-950 dark:hover:bg-purple-300"
                       >
                         Hapus Pencarian
                       </button>
@@ -1335,7 +1362,7 @@ export default function App() {
                                   aria-pressed={isSelected}
                                   className={`min-h-[38px] min-w-[40px] rounded-xl px-2.5 text-xs sm:text-sm font-bold tabular-nums transition-colors ${
                                     isSelected
-                                      ? 'bg-slate-900 text-white dark:bg-teal-500 dark:text-slate-950'
+                                      ? 'bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-xs'
                                       : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                                   }`}
                                 >
@@ -1399,10 +1426,10 @@ export default function App() {
 
             {activeTab === 'rekap' && (
               <RecapView
-                reports={submittedReports}
+                reports={teacherClassReports}
                 todayDate={todayDate}
                 schoolName={schoolProfile.schoolName}
-                className={schoolProfile.className}
+                className={activeTeacherClass}
                 academicYear={schoolProfile.academicYear}
                 teacherName={homeroomTeacherName}
                 subTab={rekapSubTab}
@@ -1415,12 +1442,12 @@ export default function App() {
 
             {activeTab === 'rapor' && (
               <NarrativeReportView
-                students={students}
-                reports={submittedReports}
+                students={teacherClassStudents}
+                reports={teacherClassReports}
                 todayDate={todayDate}
                 liveAspects={todayAspects}
                 sharedMiniReports={sharedMiniReports}
-                className={schoolProfile.className}
+                className={activeTeacherClass}
                 schoolName={schoolProfile.schoolName}
                 teacherName={homeroomTeacherName}
                 onCopySuccess={() =>
@@ -1431,17 +1458,19 @@ export default function App() {
               />
             )}
 
+            {activeTab === 'pengumuman' && (
+              <TeacherAnnouncements
+                teacherName={homeroomTeacherName}
+                onNotice={showNoticeToast}
+              />
+            )}
+
             {activeTab === 'profil' && (
               <ProfileView
                 profile={schoolProfile}
-                students={students}
-                classOptions={classOptions}
+                activeClass={activeTeacherClass}
                 onSaveProfile={handleSaveProfile}
-                onAddStudent={handleAddStudentFromClass}
-                onUpdateStudent={handleUpdateStudentFromClass}
-                onDeleteStudent={handleDeleteStudentFromClass}
-                isTourActive={activeTourGuide?.id === 'guru-kelas'}
-                tourResetCount={kelasTourResetCount}
+                onBack={() => setActiveTab('beranda')}
               />
             )}
           </div>
@@ -1494,7 +1523,7 @@ export default function App() {
 
           <AnnouncementManagerModal
             isOpen={isAnnouncementModalOpen}
-            className={schoolProfile.className}
+            className={activeTeacherClass}
             teacherName={homeroomTeacherName}
             todayDate={todayDate}
             announcements={announcements}
@@ -1520,12 +1549,12 @@ export default function App() {
             rel="noopener noreferrer"
             title="Hubungi Guru (Via WhatsApp)"
             aria-label="Hubungi Guru (Via WhatsApp)"
-            className="print:hidden fixed bottom-20 right-4 sm:right-6 md:right-8 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 via-teal-500 to-emerald-500 text-white shadow-lg shadow-teal-500/30 hover:shadow-teal-500/50 hover:scale-105 active:scale-95 transition-all duration-200 group not-italic"
+            className="print:hidden fixed bottom-20 right-4 sm:right-6 md:right-8 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-lg shadow-purple-500/30 hover:shadow-rose-500/40 hover:scale-105 active:scale-95 transition-all duration-200 group not-italic"
           >
             {/* Animasi denyut halus / subtle glow di belakang */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-full bg-teal-400/25 animate-pulse"
+              className="pointer-events-none absolute -inset-1 rounded-full bg-purple-400/25 animate-pulse"
             />
             <MessageCircle
               className="relative z-10 h-6 w-6 shrink-0 transition-transform group-hover:rotate-6"
@@ -1610,7 +1639,7 @@ export default function App() {
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/70 dark:text-teal-300">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-indigo-600 dark:bg-purple-950/70 dark:text-purple-300">
                   <Lock className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div>
@@ -1650,7 +1679,7 @@ export default function App() {
                   }}
                   placeholder="6 digit PIN"
                   aria-label="PIN 6 Digit"
-                  className="min-h-[46px] w-full rounded-2xl border border-slate-200/90 bg-white pl-4 pr-12 text-center text-base font-bold tracking-[0.3em] tabular-nums text-slate-900 placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="min-h-[46px] w-full rounded-2xl border border-slate-200/90 bg-white pl-4 pr-12 text-center text-base font-bold tracking-[0.3em] tabular-nums text-slate-900 placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
                 <button
                   type="button"
@@ -1683,7 +1712,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={pinInput.length !== 6}
-                className="min-h-[44px] rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-45"
+                className="min-h-[44px] rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-45"
               >
                 {pinModalTarget === 'ibu' ? 'Buka Portal Wali' : 'Buka Mode Guru'}
               </button>
@@ -1704,8 +1733,6 @@ export default function App() {
               setRekapTourResetCount((prev) => prev + 1);
             } else if (guide.id === 'guru-rapor') {
               setRaporTourResetCount((prev) => prev + 1);
-            } else if (guide.id === 'guru-kelas') {
-              setKelasTourResetCount((prev) => prev + 1);
             } else if (guide.id === 'guru-pengumuman') {
               setIsAnnouncementModalOpen(false);
               setAnnouncementTourResetCount((prev) => prev + 1);

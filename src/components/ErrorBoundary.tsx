@@ -64,9 +64,9 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-dvh w-full items-center justify-center bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-4 text-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/40 dark:text-slate-100 not-italic">
+        <div className="flex min-h-dvh w-full items-center justify-center bg-gradient-to-br from-rose-50/60 via-white to-sky-50/60 p-4 text-slate-900 dark:from-slate-950 dark:via-purple-950/25 dark:to-rose-950/20 dark:text-slate-100 not-italic">
           <div className="w-full max-w-md rounded-3xl border border-teal-100/80 bg-white/95 p-6 text-center shadow-xl backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 via-teal-500 to-emerald-500 text-white shadow-md shadow-teal-500/20">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] text-white shadow-md shadow-purple-500/20">
               <Sparkles className="h-7 w-7" aria-hidden="true" />
             </div>
 
@@ -84,7 +84,7 @@ export class ErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-teal-500/20 transition-all hover:opacity-95 active:scale-[0.98]"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#5B9BD5] via-[#9B8AD6] to-[#F27D9E] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:opacity-95 active:scale-[0.98]"
               >
                 <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Muat Ulang Aplikasi</span>
